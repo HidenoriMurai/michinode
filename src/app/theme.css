@@ -6,8 +6,14 @@
   --text: #16181d;
   --text-sub: #5b606b;
   --control-border: #868c99;
+  --rule: #e3e5ea;
+  --soft: #e9ebf0;
+  --on-chapter-text: #ffffff;
 
   --size-heading: 2.125rem;
+  --size-value: 1.75rem;
+  --size-title: 1.375rem;
+  --size-reading: 1.0625rem;
   --size-body: 1rem;
   --size-note: 0.875rem;
 
@@ -24,6 +30,25 @@
     --text: #f3f4f6;
     --text-sub: #a6abb6;
     --control-border: #71767f;
+    --rule: #30323a;
+    --soft: #2a2c33;
+    --on-chapter-text: #101114;
+  }
+}
+
+/* 章の色。話を作った章だけを足していく。 */
+[data-chapter="1"] {
+  --chapter-fill: #f47230;
+  --chapter-text: #b54708;
+  --chapter-tint: #fdebe2;
+  --chapter-icon: #101114;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-chapter="1"] {
+    --chapter-fill: #e76624;
+    --chapter-text: #f58a52;
+    --chapter-tint: #452c22;
   }
 }
 

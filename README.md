@@ -6,7 +6,7 @@
 
 ## 今の状態
 
-**土台まで。** 画面、API、データベースがつながり、鍵でのログインとオフラインで開く仕組みが動く。確認用の環境に出し、PCとiPhoneで確かめた。教材と記録はこれから作る（2026年12月25日時点）。
+**最初の1話まで。** 1章1話「なぜ0と1だけで動くのか」を読み、図を動かせる。手元のPCとiPhoneの大きさで確かめた。鍵でのログインとオフラインで開く仕組みは、確認用の環境でもPCとiPhoneで確かめてある。残りの話、目次、用語集、記録はこれから作る（2026年12月25日時点）。
 
 画面見本は [`docs/design/mockups/screens.html`](docs/design/mockups/screens.html) にある。手元に保存してブラウザで開くと、7つの画面と、4話分の動かす図を試せる。見た目と操作を確かめるためのもので、記録は保存しない。
 
@@ -69,6 +69,7 @@ pnpm dev
 | 1話の作り方と、全122話の一覧 | [教材設計](docs/design/content-design.md) |
 | 試験範囲と話の対応 | [シラバスとの対応表](docs/design/content-coverage.md) |
 | 技術、部品の分け方、データ、ログイン、公開 | [アーキテクチャ](docs/architecture.md) |
+| 作った機能の動きと受け入れ条件 | [学習](docs/feature/lesson.md) |
 | 確認のしかたと検査コマンド | [品質チェック方針](docs/quality/project.md) |
 | 公開の前後に確かめること | [リリース確認表](docs/operations/release-checklist.md) |
 | 開発のルール | [CLAUDE.md](CLAUDE.md)、[レビュー手順](code_review.md)、[Gitフック](docs/hooks.md)、[AIの利用手順](docs/operations/ai-safety.md) |

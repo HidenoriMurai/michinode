@@ -146,10 +146,10 @@ Claude Code は `.claude/skills/` のスキルをこのプロジェクトで自�
 | コマンド | 確かめること | 道具 |
 | --- | --- | --- |
 | `pnpm lint` | 書き方。使ってはいけない部品を読み込んでいないこと。`pnpm format` で直せる | Biome |
-| `pnpm typecheck` | 型。`core` がブラウザの機能を、`api` がCloudflareの機能を使っていないこと | TypeScript |
-| `pnpm test` | 計算、API、設定。APIはNode.jsとWorkersの両方で動かす | Vitest |
+| `pnpm typecheck` | 型。`core` と `content` がブラウザの機能を、`api` がCloudflareの機能を使っていないこと | TypeScript |
+| `pnpm test` | 図の計算、教材、API、設定。APIはNode.jsとWorkersの両方で動かす | Vitest |
 | `pnpm build` | 公開用のファイルを作れること。仮の利用者が入っていないこと | Vite |
-| `pnpm e2e` | 主な流れ、オフライン。鍵でのログインから、PCとiPhoneの大きさで動かす。最初に1回 `pnpm e2e:install` がいる | Playwright |
+| `pnpm e2e` | 主な流れ、学習と動かす図、オフライン。鍵でのログインから、PCとiPhoneの大きさで動かす。最初に1回 `pnpm e2e:install` がいる | Playwright |
 
 PRでは、`pnpm e2e` 以外を[GitHub Actions](../../.github/workflows/ci.yml)が実行する。`pnpm e2e` は、プッシュ前に手元で実行する。
 

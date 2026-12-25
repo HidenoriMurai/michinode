@@ -9,7 +9,7 @@ export default defineConfig({
         test: {
           name: "node",
           environment: "node",
-          include: ["tests/api/**/*.test.ts", "tests/config/**/*.test.ts"],
+          include: ["tests/{api,config,content,core}/**/*.test.ts"],
         },
       },
       {

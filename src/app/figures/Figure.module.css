@@ -1,0 +1,26 @@
+.figure {
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  min-height: 164px;
+  padding: 14px;
+  border-radius: var(--card-radius);
+  background: var(--card);
+  container-type: inline-size;
+}
+
+.figure p {
+  margin: 0;
+}
+
+/* 「動きを減らす」設定では、どの図も結果をすぐに見せる。 */
+@media (prefers-reduced-motion: reduce) {
+  .figure *,
+  .figure *::before,
+  .figure *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: 図ごとの動きの指定より優先する。 */
+    animation: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: 図ごとの動きの指定より優先する。 */
+    transition: none !important;
+  }
+}
