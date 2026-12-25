@@ -1,11 +1,13 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import {
   button,
   card,
   collectProblems,
+  comeBack,
   dot,
   overflow,
   readThrough,
+  replaceSync,
   screenTitle,
   signIn,
   test,
@@ -142,6 +144,34 @@ test.describe("ログインの状態", () => {
     await page.route("/api/session", (route) => route.fulfill({ status: 503, json: {} }));
     await page.goto("/");
     await expect(page.getByText("サーバーにつながりませんでした")).toBeVisible();
+  });
+
+  test.describe("サーバーが戻ったら、開き直さなくても同期を始める", () => {
+    test.use({ syncs: true });
+    for (const [when, recover] of [
+      ["前面に戻ったとき", (page: Page) => comeBack(page)],
+      ["開いたままでも、しばらくしたとき", (page: Page) => page.clock.runFor("01:01")],
+    ] as const) {
+      test(when, async ({ page }) => {
+        let syncs = 0;
+        await replaceSync(page, () => {
+          syncs += 1;
+          return null;
+        });
+        await page.clock.install();
+        await signIn(page);
+        await page.route("/api/session", (route) => route.fulfill({ status: 503, json: {} }));
+        await page.reload();
+        const notice = page.getByText("サーバーにつながりませんでした");
+        await expect(notice).toBeVisible();
+
+        syncs = 0;
+        await page.unroute("/api/session");
+        await recover(page);
+        await expect(notice).toBeHidden();
+        await expect.poll(() => syncs).toBeGreaterThan(0);
+      });
+    }
   });
 
   test("ログインの途中で失敗したら、もう一度押せる", async ({ page }) => {

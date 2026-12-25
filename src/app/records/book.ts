@@ -42,14 +42,14 @@ export function createRecordBook(database: RecordDatabase) {
     for (const listener of listeners) listener();
   }
 
-  function change(next: Partial<SavedBook>) {
+  function change(next: Partial<SavedBook>, isReply = false) {
     const before = book;
     const after = { ...before, ...next };
     show(after);
     if (before.failed) return;
     // 書く順番を守る。前の書き込みが終わってから、次を書く。
     saving = saving
-      .then(() => database.save(before, after))
+      .then(() => database.save(before, after, isReply))
       .catch(() => show({ ...book, failed: true }));
   }
 
@@ -81,21 +81,26 @@ export function createRecordBook(database: RecordDatabase) {
 
     // サーバーが古い状態に戻っていたら、端末の記録と、消した印を全部送り直す。
     const wentBack = answer.seq < request.since;
-    const records = applyResponse(book.records, sent, answer);
-    change({
-      records: wentBack
-        ? new Map([...records].map(([key, record]) => [key, { ...record, unsent: true }]))
-        : records,
-      state: {
-        since: wentBack ? 0 : answer.seq,
-        clockGap: answer.now - Date.now(),
-        resetAt: Math.max(book.state.resetAt, answer.resetAt),
-        // 送っている間にもう一度消していたら、次に伝える。
-        resetUnsent: wentBack
-          ? book.state.resetAt > answer.resetAt
-          : book.state.resetUnsent && book.state.resetAt !== state.resetAt,
+    // 待っている間に消していたら、返事の中の、消す前の記録も使わない。
+    const resetAt = Math.max(book.state.resetAt, answer.resetAt);
+    const records = applyResponse(book.records, sent, { records: answer.records, resetAt });
+    change(
+      {
+        records: wentBack
+          ? new Map([...records].map(([key, record]) => [key, { ...record, unsent: true }]))
+          : records,
+        state: {
+          since: wentBack ? 0 : answer.seq,
+          clockGap: answer.now - Date.now(),
+          resetAt,
+          // 送っている間にもう一度消していたら、次に伝える。
+          resetUnsent: wentBack
+            ? book.state.resetAt > answer.resetAt
+            : book.state.resetUnsent && book.state.resetAt !== state.resetAt,
+        },
       },
-    });
+      true,
+    );
   }
 
   /** 送って、受け取る。同時には1つだけ動かす。送れなければ、次のきっかけまで待つ。 */

@@ -217,6 +217,27 @@ describe("うまくいかないとき", () => {
     expect((await openDevice()).value("moya:bit")).toBe(false);
   });
 
+  it("送っている間に消した記録は、古い返事が届いても戻らない", async () => {
+    const other = await openDevice();
+    other.read("hex");
+    await other.book.sync();
+    const device = await openDevice();
+    other.read("neg");
+    await other.book.sync();
+
+    device.read("bit");
+    const syncing = device.book.sync();
+    wait(MINUTE);
+    device.book.clear();
+    await syncing;
+    expect(device.keys()).toEqual([]);
+    expect([...device.database.saved.records.keys()]).toEqual([]);
+
+    await device.book.sync();
+    await other.book.sync();
+    expect(other.keys()).toEqual([]);
+  });
+
   it("時計が1時間遅れた端末でも、サーバーの時刻に合わせて日時を付ける", async () => {
     const HOUR = 60 * MINUTE;
     app = createApp(() => Date.now() + HOUR);

@@ -1,4 +1,32 @@
 import { test as base, expect, type Page } from "@playwright/test";
+import type { SyncRequest, SyncResponse } from "../../src/core/records";
+
+declare global {
+  interface Window {
+    replyToSync: (request: SyncRequest) => Promise<SyncResponse | null>;
+  }
+}
+
+/** 同期への返事。`null` は、サーバーにつながらないとき */
+export type SyncReply = (request: SyncRequest) => SyncResponse | null;
+
+/**
+ * 同期の返事を差し替える。
+ * 画面を閉じるときの同期は `page.route` では止まらず、ほかの検査の記録に混ざるため、画面の中で止める。
+ */
+export async function replaceSync(page: Page, reply: SyncReply) {
+  await page.exposeFunction("replyToSync", reply);
+  await page.addInitScript(() => {
+    const { fetch } = window;
+    window.fetch = async (...args) => {
+      const [path, init] = args;
+      if (path !== "/api/sync") return fetch(...args);
+      const answer = await window.replyToSync(JSON.parse(String(init?.body)));
+      if (!answer) throw new TypeError("stopped");
+      return Response.json(answer);
+    };
+  });
+}
 
 type Options = {
   /** 記録をサーバーと同期する。検査どうしの記録が混ざらないよう、ふだんは止める。 */
@@ -8,13 +36,7 @@ type Options = {
 export const test = base.extend<Options>({
   syncs: [false, { option: true }],
   page: async ({ page, syncs }, use) => {
-    if (!syncs) {
-      await page.addInitScript(() => {
-        const { fetch } = window;
-        window.fetch = (...args) =>
-          args[0] === "/api/sync" ? Promise.reject(new TypeError("stopped")) : fetch(...args);
-      });
-    }
+    if (!syncs) await replaceSync(page, () => null);
     await use(page);
   },
 });
@@ -51,6 +73,11 @@ export async function readThrough(page: Page, lesson: string) {
   await page.getByRole("navigation", { name: "この話のコマ" }).getByRole("button").last().click();
   await button(page, "まとめを見る").click();
   await expect(page.getByRole("main", { name: "まとめ" })).toBeVisible();
+}
+
+/** ほかのアプリから戻ってきたことを、画面に伝える。 */
+export function comeBack(page: Page) {
+  return page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
 }
 
 /** 横にはみ出した幅 */

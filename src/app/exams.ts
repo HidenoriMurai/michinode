@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   type ExamSchedule,
   type ExamView,
@@ -8,6 +8,7 @@ import {
 } from "../core/exams";
 
 const WAIT = 3000;
+const MINUTE = 60 * 1000;
 
 async function load(path: string): Promise<ExamSchedule> {
   const response = await fetch(path, { cache: "no-cache", signal: AbortSignal.timeout(WAIT) });
@@ -20,22 +21,39 @@ const loadSchedule = () => load("/exams.json?latest").catch(() => load("/exams.j
 
 export type ExamsState = { checkedOn: string; exams: readonly ExamView[] };
 
+const getToday = () => japaneseDate(Date.now());
+
+/** 日本の今日の日付。開いたまま日付が変わったら、新しくする。 */
+function useToday(): string {
+  const [today, setToday] = useState(getToday);
+  useEffect(() => {
+    const update = () => setToday(getToday());
+    const timer = setInterval(update, MINUTE);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+  return today;
+}
+
 /** 試験日程。`null` は読んでいる途中、`"failed"` は控えもないとき */
 export function useExams(): ExamsState | "failed" | null {
-  const [state, setState] = useState<ExamsState | "failed" | null>(null);
+  const [schedule, setSchedule] = useState<ExamSchedule | "failed" | null>(null);
+  const today = useToday();
   useEffect(() => {
     let shown = true;
     loadSchedule().then(
-      (schedule) => {
-        if (!shown) return;
-        const exams = viewExams(schedule, japaneseDate(Date.now()));
-        setState({ checkedOn: schedule.checkedOn, exams });
-      },
-      () => shown && setState("failed"),
+      (loaded) => shown && setSchedule(loaded),
+      () => shown && setSchedule("failed"),
     );
     return () => {
       shown = false;
     };
   }, []);
-  return state;
+  return useMemo(() => {
+    if (schedule === null || schedule === "failed") return schedule;
+    return { checkedOn: schedule.checkedOn, exams: viewExams(schedule, today) };
+  }, [schedule, today]);
 }

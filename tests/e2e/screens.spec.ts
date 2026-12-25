@@ -3,6 +3,7 @@ import { LESSONS } from "../../content";
 import {
   button,
   card,
+  comeBack,
   dot,
   overflow,
   readThrough,
@@ -95,6 +96,15 @@ test.describe("試験日程", () => {
     await expect(page.getByRole("link", { name: "IPAの公式ページ" })).toHaveCount(3);
     await page.getByRole("main").getByRole("link", { name: "概要" }).click();
     await expect(screenTitle(page, "概要")).toBeVisible();
+  });
+
+  test("開いたまま日付が変わっても、残りの日数が合う", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2027-02-26T23:00:00+09:00"));
+    await signIn(page);
+    await expect(card(page, "試験日程")).toContainText("申込は あと1日");
+    await page.clock.setFixedTime(new Date("2027-02-27T00:00:00+09:00"));
+    await comeBack(page);
+    await expect(card(page, "試験日程")).toContainText("申込は 今日まで");
   });
 
   test("通信がなくても、控えの日程を出す", async ({ page, context }) => {
