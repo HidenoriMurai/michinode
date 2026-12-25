@@ -6,7 +6,7 @@
 
 ## 今の状態
 
-**土台まで。** 画面、API、データベースがつながり、ログインの確認とオフラインで開く仕組みが動く。教材と記録はこれから作る（2026年12月25日時点）。
+**土台まで。** 画面、API、データベースがつながり、鍵でのログインとオフラインで開く仕組みが動く。確認用の環境に出し、PCとiPhoneで確かめた。教材と記録はこれから作る（2026年12月25日時点）。
 
 画面見本は [`docs/design/mockups/screens.html`](docs/design/mockups/screens.html) にある。手元に保存してブラウザで開くと、7つの画面と、4話分の動かす図を試せる。見た目と操作を確かめるためのもので、記録は保存しない。
 
@@ -40,7 +40,7 @@ Claudeへの質問は、費用がかかるため最初は入れず、後で足�
 | 画面 | React、TypeScript、Vite |
 | API | Hono |
 | 公開先と保存先（段階1） | Cloudflare Workers、D1 |
-| ログイン | Cloudflare Access（段階1だけ） |
+| ログイン | 長い鍵を端末ごとに1回入れる（段階1だけ） |
 | オフライン | Service Worker、IndexedDB |
 | 検査 | Biome、Vitest、Playwright |
 

@@ -17,6 +17,14 @@ export type Identity = {
  */
 export type Authenticate = (request: Request) => Promise<Identity | null>;
 
+/** 画面で入れた鍵でログインする仕組み。ブラウザに渡す `Set-Cookie` の値を返す。 */
+export type KeyLogin = {
+  /** 鍵が違えば `null` を返す。 */
+  signIn(key: string): Promise<string | null>;
+  /** 使い続けている間は切れないよう、期限を延ばす。 */
+  renew(): Promise<string | null>;
+};
+
 /** アプリの中の利用者の番号 */
 export type UserId = string;
 

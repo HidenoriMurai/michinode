@@ -23,7 +23,10 @@
     "typecheck": "pnpm types && tsc -p src/core && tsc -p src/api && tsc -p src/app && tsc -p src/worker && tsc",
     "test": "vitest run",
     "e2e": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test",
-    "e2e:install": "PLAYWRIGHT_BROWSERS_PATH=0 playwright install chromium webkit"
+    "e2e:install": "PLAYWRIGHT_BROWSERS_PATH=0 playwright install chromium webkit",
+    "key:staging": "node scripts/create-login-key.ts staging",
+    "db:staging": ". ./.env.staging.local && DO_NOT_TRACK=1 cf d1 migrations apply \"$MICHINODE_D1_ID\" --mode staging",
+    "deploy:staging": "vite build --mode staging && pnpm check:build && DO_NOT_TRACK=1 cf deploy --prebuilt --mode staging --no-provision --secrets-file .env.staging.secrets"
   },
   "dependencies": {
     "hono": "5.0.5",

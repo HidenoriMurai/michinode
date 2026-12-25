@@ -1,13 +1,9 @@
-import { createAccessAuthenticate } from "./auth/access";
+import { createKeyAuth } from "./auth/key";
 import { handle } from "./handler";
 
 /** 公開用の入口。設定値を読むのは、ここだけにする。 */
 export default {
   fetch(request, env) {
-    const authenticate = createAccessAuthenticate({
-      teamDomain: env.ACCESS_TEAM_DOMAIN,
-      audience: env.ACCESS_AUD,
-    });
-    return handle(request, env.DB, authenticate);
+    return handle(request, env.DB, createKeyAuth(env.LOGIN_KEY, request.url));
   },
 } satisfies ExportedHandler<Env>;
