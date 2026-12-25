@@ -4,6 +4,7 @@ import { LESSONS } from "../../../content";
 import type { Lesson } from "../../core/lesson";
 import { type Study, startFrame } from "../../core/records";
 import { savePosition, saveRead, useStudy } from "../records";
+import { useStayOnVersion } from "../update";
 import { Frames } from "./Frames";
 import { LessonHeader } from "./LessonHeader";
 import styles from "./LessonScreen.module.css";
@@ -84,6 +85,7 @@ export function LessonScreen() {
   const study = useStudy();
   const visit = (useLocation().state ?? {}) as LessonVisit;
   const lesson = LESSONS.find((other) => other.id === id);
+  useStayOnVersion(true);
 
   // 話が替わったら、一番上から見せる。
   useEffect(() => {

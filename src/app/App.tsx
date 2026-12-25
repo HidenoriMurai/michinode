@@ -5,16 +5,19 @@ import { Login } from "./Login";
 import { LessonScreen } from "./lesson/LessonScreen";
 import { Overview } from "./Overview";
 import { RecordsScreen } from "./RecordsScreen";
-import { useRecordSync } from "./records";
+import { useRecordSync, useSaving } from "./records";
 import { useSession } from "./session";
 import { Tabs } from "./Tabs";
 import { Toc } from "./Toc";
+import { useStayOnVersion } from "./update";
 import { Words } from "./Words";
 
 export function App() {
   const { state, signIn } = useSession();
   const [opensLogin, setOpensLogin] = useState(false);
   useRecordSync(state === "signed-in");
+  // 端末に保存できていない記録は、読み込み直すと消える。
+  useStayOnVersion(useSaving() === "failed");
 
   if (state === "signed-out") return <Login signIn={signIn} />;
   if (opensLogin && state !== "signed-in") {

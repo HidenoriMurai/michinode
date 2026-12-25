@@ -4,6 +4,7 @@ import { collectWords, searchWords } from "../core/words";
 import { ChapterIcon } from "./icons";
 import { LessonLink } from "./parts";
 import parts from "./parts.module.css";
+import { useStayOnVersion } from "./update";
 import styles from "./Words.module.css";
 
 const WORDS = collectWords(LESSONS);
@@ -11,6 +12,7 @@ const WORDS = collectWords(LESSONS);
 /** S3 言葉 */
 export function Words() {
   const [query, setQuery] = useState("");
+  useStayOnVersion(query !== "");
   // 文字を入れるほうを先に反映し、一覧は後から追いつかせる。
   const found = searchWords(WORDS, useDeferredValue(query));
   return (
