@@ -14,12 +14,19 @@ export default defineConfig(({ mode }) => {
   const name = isStaging ? "michinode-staging" : "michinode";
 
   // 公開用のIDは、Git管理外の .env.<モード>.local から読む。
-  const d1Id = isLocal
-    ? LOCAL_D1_ID
-    : loadEnv(mode ?? "", import.meta.dirname, "MICHINODE_").MICHINODE_D1_ID;
-  if (isStaging && !d1Id) throw new Error(".env.staging.local に MICHINODE_D1_ID がありません");
+  const ids = isLocal
+    ? { MICHINODE_D1_ID: LOCAL_D1_ID }
+    : loadEnv(mode ?? "", import.meta.dirname, "MICHINODE_");
+  const { MICHINODE_ACCOUNT_ID: accountId, MICHINODE_D1_ID: d1Id } = ids;
+  if (isStaging && !(accountId && d1Id)) {
+    throw new Error(
+      ".env.staging.local に MICHINODE_ACCOUNT_ID と MICHINODE_D1_ID を書いてください",
+    );
+  }
 
   return {
+    // 同じログインで使えるほかのアカウントへ、まちがって公開しないようにする。
+    ...(accountId && { accountId }),
     worker: {
       name,
       // 仮の利用者で動く入口を使うのは、手元の開発だけ。

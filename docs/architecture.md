@@ -333,12 +333,13 @@ sequenceDiagram
 
 | 入れないもの | 置き場所 |
 | --- | --- |
-| D1のID | Git管理外の `.env.<環境>.local` |
+| アカウントのID、D1のID | Git管理外の `.env.<環境>.local` |
 | ログインの鍵 | WorkersのSecrets、Git管理外の `.env.<環境>.secrets`、自分のパスワード管理アプリ |
-| アカウントのID、公開先のアドレス | Cloudflareの管理画面 |
+| 公開先のアドレス | Cloudflareの管理画面 |
 
 - `cloudflare.config.ts` には、D1の呼び名（`name`）と、手元だけで使う仮のIDだけを書く。
-- D1のIDは、`cloudflare.config.ts` がビルドのときに `.env.<環境>.local` から読む。IDが入るのはWorkerの設定だけで、画面のファイルには入らない。
+- アカウントとD1のIDは、`cloudflare.config.ts` がビルドのときに `.env.<環境>.local` から読む。IDが入るのは公開用の設定だけで、画面のファイルには入らない。
+- 公開先と、表を作る先は、ここに書いたアカウントに固定する。同じログインでほかのアカウントも使えるため、まちがって公開しないようにする。
 - IDと鍵は、別のファイルに分ける。まとめると、IDまでSecretsとして送られる。
 - 公開のコマンドには `--no-provision` を付ける。付けないと、IDがないときに新しいD1が作られ、記録が空に見える。
 - `cloudflare.config.ts` にD1やアカウントのIDが入ったら、`pnpm test` で止める。
@@ -381,9 +382,11 @@ sequenceDiagram
 
 最初の1回だけ、準備がいる。鍵とIDは画面に出さず、チャットにも貼らない。
 
-1. `pnpm exec cf auth login` で、Cloudflareの無料のアカウントにログインする。
-2. `pnpm key:staging` で鍵を作り、`.env.staging.secrets` からパスワード管理アプリに写す。
-3. 確認用のD1（`michinode-staging`）を作り、IDを `.env.staging.local` に `MICHINODE_D1_ID=` の形で書く。
+1. Cloudflareに、michinode専用の無料のアカウントを作る。サブドメインはアドレスに入って人に見えるので、本名を入れない。
+2. `pnpm exec cf auth login` で、このMacからCloudflareにログインする。
+3. 専用のアカウントのIDを、`.env.staging.local` に `MICHINODE_ACCOUNT_ID=` の形で書く。
+4. `pnpm key:staging` で鍵を作り、`.env.staging.secrets` からパスワード管理アプリに写す。
+5. 専用のアカウントに確認用のD1（`michinode-staging`）を作り、IDを3と同じファイルに `MICHINODE_D1_ID=` の形で書く。
 
 毎回の公開は、承認と検査の後に次の順で行う。
 
@@ -603,6 +606,7 @@ sequenceDiagram
 | Cloudflareの道具は `cf` を使う | Wranglerと、Viteのプラグインの1つ前の系列 | 今のViteのプラグイン（2系）は `cloudflare.config.ts` だけを読み、Wranglerでは手元のD1の準備も公開もできなかった |
 | PRごとの検査に、GitHub Actionsを使う | 手元だけで検査する | 公開リポジトリなら無料。AWSに移しても使える |
 | 段階1のログインは、長い鍵を端末ごとに入れる。本格的に公開するときに作り直す | Access、パスキー、GitHubでのログイン、Better Auth | Accessは無料プランでもカードの登録がいる。無料でできる範囲にとどめる |
+| Cloudflareのアカウントは、michinode専用に分ける | ほかのサービスと同じアカウントを使う | アドレスの名前と無料枠を分けられ、まちがえてもほかのサービスに影響しにくい。無料で追加できる |
 | 開発にDockerを使わず、pnpmでNode.jsの版を固定する | Docker、MacのNode.jsを更新する | Macに影響を出さずに版をそろえられ、準備が少ない |
 
 ### AIが提案し、人が採用したこと
@@ -648,6 +652,7 @@ sequenceDiagram
 | GitHub Actionsの料金 | [料金](https://docs.github.com/en/billing/managing-billing-for-your-products/about-billing-for-github-actions) |
 | 秘密の値とログ | [Secrets](https://developers.cloudflare.com/workers/configuration/secrets/)、[ログ](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) |
 | Accessの無料プランとカードの登録 | [始め方](https://developers.cloudflare.com/cloudflare-one/setup/) |
+| 無料のアカウントの追加、公開先の固定 | [アカウントの作成](https://developers.cloudflare.com/fundamentals/account/create-account/)、[アカウントの選び方](https://developers.cloudflare.com/cf/get-started/#select-an-account) |
 | Claudeの料金、上限、プランの利用枠 | [料金](https://platform.claude.com/docs/en/about-claude/pricing)、[上限](https://platform.claude.com/docs/en/api/rate-limits)、[利用枠](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers) |
 | Safariの保存の制限 | [WebKitの説明](https://webkit.org/tracking-prevention/) |
 | App Storeの審査 | [審査のガイドライン](https://developer.apple.com/app-store/review/guidelines/) |
