@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B -S \"$CLAUDE_PROJECT_DIR/.claude/hooks/runner.py\" git || { echo \"Git フックの起動に失敗しました\" >&2; exit 2; }",
+            "timeout": 12,
+            "statusMessage": "Git 誤操作防止"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B -S \"$CLAUDE_PROJECT_DIR/.claude/hooks/runner.py\" secret || { echo \"Git フックの起動に失敗しました\" >&2; exit 2; }",
+            "timeout": 12,
+            "statusMessage": "機密情報の混入防止"
+          }
+        ]
+      }
+    ]
+  }
+}
