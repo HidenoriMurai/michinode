@@ -2,7 +2,7 @@
 
 - 状態：合意済み（2026年12月25日）
 - 作成日：2026年12月25日
-- もとの要件：[要件定義書](../requirements.md)の UI-1〜7、NFR-3〜5
+- もとの要件：[非機能要件](../requirements/non-functional.md)の UI-1〜7、NFR-3〜5
 - 実際の見え方：[画面見本](mockups/screens.html)
 
 ## 1. 目指す印象
