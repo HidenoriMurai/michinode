@@ -141,15 +141,17 @@ Claude Code は `.claude/skills/` のスキルをこのプロジェクトで自�
 
 ## 9. ローカルで優先するテスト
 
-まだコードがないため、次は予定の名前。実装の最初に `package.json` の `scripts` へ登録し、実際に動くことを確かめてから、この節の「予定」を外す。
+`package.json` の `scripts` に登録してある。
 
-| コマンド（予定） | 確かめること | 道具 |
+| コマンド | 確かめること | 道具 |
 | --- | --- | --- |
-| `pnpm lint` | 書き方 | Biome |
-| `pnpm typecheck` | 型。`core` と `content` がブラウザの機能を使っていないこと | TypeScript |
-| `pnpm test` | 計算、教材、API | Vitest |
-| `pnpm build` | 公開用のファイルを作れること | Vite |
-| `pnpm e2e` | 主な流れ、オフライン、明暗、キーボード | Playwright |
+| `pnpm lint` | 書き方。使ってはいけない部品を読み込んでいないこと。`pnpm format` で直せる | Biome |
+| `pnpm typecheck` | 型。`core` がブラウザの機能を、`api` がCloudflareの機能を使っていないこと | TypeScript |
+| `pnpm test` | 計算、API、設定。APIはNode.jsとWorkersの両方で動かす | Vitest |
+| `pnpm build` | 公開用のファイルを作れること。仮の利用者が入っていないこと | Vite |
+| `pnpm e2e` | 主な流れ、オフライン。PCとiPhoneの大きさで動かす。最初に1回 `pnpm e2e:install` がいる | Playwright |
+
+PRでは、`pnpm e2e` 以外を[GitHub Actions](../../.github/workflows/ci.yml)が実行する。`pnpm e2e` は、プッシュ前に手元で実行する。
 
 対象ごとに何を確かめるかは、アーキテクチャの[品質の確認](../architecture.md#9-品質の確認)に、道具の版は[技術スタックと版](../architecture.md#技術スタックと版)にある。
 

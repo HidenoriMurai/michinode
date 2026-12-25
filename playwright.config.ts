@@ -1,0 +1,20 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const PORT = 4173;
+
+export default defineConfig({
+  testDir: "tests/e2e",
+  forbidOnly: true,
+  reporter: "list",
+  use: { baseURL: `http://localhost:${PORT}` },
+  projects: [
+    { name: "PC（Chromium）", use: { ...devices["Desktop Chrome"] } },
+    { name: "iPhone（WebKit）", use: { ...devices["iPhone 15"] } },
+  ],
+  webServer: {
+    // 公開用と同じ形に組み立て、仮の利用者と検査用のD1で動かす。
+    command: `pnpm db:e2e && vite build --mode e2e && vite preview --mode e2e --port ${PORT} --strictPort`,
+    url: `http://localhost:${PORT}`,
+    reuseExistingServer: false,
+  },
+});

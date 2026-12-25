@@ -1,0 +1,117 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "includes": ["**", "!**/*.md", "!**/*.svg", "!docs", "!.claude", "!pnpm-lock.yaml"] },
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
+  "linter": { "rules": { "preset": "recommended" } },
+  "overrides": [
+    {
+      "includes": ["src/core/**", "content/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "react",
+                      "react-dom/**",
+                      "hono",
+                      "hono/**",
+                      "node:*",
+                      "cloudflare:*",
+                      "@cloudflare/**",
+                      "**/app/**",
+                      "**/api/**",
+                      "**/worker/**"
+                    ],
+                    "message": "coreとcontentは、画面、API、公開先から切り離す（docs/architecture.md の3章）。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/app/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "hono",
+                      "hono/**",
+                      "node:*",
+                      "cloudflare:*",
+                      "@cloudflare/**",
+                      "**/api/**",
+                      "**/worker/**"
+                    ],
+                    "message": "画面からAPIや公開先の部品を直接使わない（docs/architecture.md の3章）。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/api/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "node:*",
+                      "cloudflare:*",
+                      "@cloudflare/**",
+                      "hono/cloudflare-*",
+                      "react",
+                      "react-dom/**",
+                      "**/app/**",
+                      "**/worker/**"
+                    ],
+                    "message": "APIは、どのサーバーでも動くよう公開先から切り離す（docs/architecture.md の3章）。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/worker/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["react", "react-dom/**", "**/app/**"],
+                    "message": "サーバーから画面の部品を使わない（docs/architecture.md の3章）。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
