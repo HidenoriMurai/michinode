@@ -1,0 +1,53 @@
+{
+  "checkedOn": "2026-12-25",
+  "exams": [
+    {
+      "name": "基本情報技術者試験",
+      "shortName": "基本情報",
+      "page": "https://www.ipa.go.jp/shiken/kubun/fe.html",
+      "about": "通年の試験",
+      "always": true,
+      "pause": { "start": "2026-12-28", "end": "2027-01-18" },
+      "until": null,
+      "events": [
+        { "name": "申込の再開", "kind": "day", "start": "2027-01-15", "note": "" },
+        {
+          "name": "試験の再開",
+          "kind": "day",
+          "start": "2027-01-19",
+          "note": "2026年12月28日から休止"
+        },
+        { "name": "新制度", "kind": "undated", "text": "2027年4月の試験から", "note": "" }
+      ]
+    },
+    {
+      "name": "情報処理安全確保支援士試験",
+      "shortName": "支援士",
+      "page": "https://www.ipa.go.jp/shiken/kubun/sc.html",
+      "about": "2026年度の後期",
+      "always": false,
+      "pause": null,
+      "until": null,
+      "events": [
+        { "name": "申込", "kind": "apply", "start": "2027-02-03", "end": "2027-02-27" },
+        { "name": "科目A-1・A-2", "kind": "exam", "start": "2027-02-20", "end": "2027-03-02" },
+        { "name": "科目B", "kind": "exam", "start": "2027-03-16", "end": "2027-03-28" },
+        { "name": "新制度の試験", "kind": "undated", "text": "未発表", "note": "2027年秋以降" }
+      ]
+    },
+    {
+      "name": "応用情報技術者試験",
+      "shortName": "応用情報",
+      "page": "https://www.ipa.go.jp/shiken/kubun/ap.html",
+      "about": "2026年度の後期が最後です",
+      "always": false,
+      "pause": null,
+      "until": "2027-03-15",
+      "events": [
+        { "name": "申込", "kind": "apply", "start": "2027-01-27", "end": "2027-02-16" },
+        { "name": "科目A", "kind": "exam", "start": "2027-02-06", "end": "2027-02-19" },
+        { "name": "科目B", "kind": "exam", "start": "2027-03-03", "end": "2027-03-15" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+.frame {
+  --tabs-height: calc(64px + max(8px, env(safe-area-inset-bottom)));
+  min-height: 100dvh;
+  padding-bottom: var(--tabs-height);
+}
+
+/* 概要だけ、いろいろな章の色を淡く重ねる。 */
+.frame[data-screen="overview"] {
+  background:
+    radial-gradient(90% 260px at 0 0, #ffb48c, transparent),
+    radial-gradient(90% 280px at 100% 0, #c4b5ff, transparent),
+    radial-gradient(70% 220px at 55% 0, #ffb3d1, transparent);
+}
+
+.main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: max(24px, env(safe-area-inset-top)) max(var(--page-margin), env(safe-area-inset-right))
+    32px max(var(--page-margin), env(safe-area-inset-left));
+}
+
+.notices p {
+  margin: 0 0 4px;
+  font-size: var(--size-note);
+}
+
+.notices button {
+  display: block;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--size-body);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.tabs {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  height: var(--tabs-height);
+  padding: 6px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  border-top: 1px solid var(--rule);
+  background: var(--card);
+}
+
+.tabs a {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  border-radius: 16px;
+  color: var(--text-sub);
+  font-size: var(--size-note);
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.tabs a[aria-current="page"] {
+  background: var(--soft);
+  color: var(--text);
+  font-weight: 700;
+}
+
+@media (prefers-color-scheme: dark) {
+  .frame[data-screen="overview"] {
+    background:
+      radial-gradient(90% 260px at 0 0, #6b3417, transparent),
+      radial-gradient(90% 280px at 100% 0, #3d3172, transparent),
+      radial-gradient(70% 220px at 55% 0, #6b2a48, transparent);
+  }
+}
+
+@media (min-width: 800px) {
+  .frame {
+    padding-bottom: 0;
+    padding-left: 200px;
+  }
+
+  .tabs {
+    right: auto;
+    top: 0;
+    flex-direction: column;
+    gap: 6px;
+    width: 200px;
+    height: auto;
+    padding: max(20px, env(safe-area-inset-top)) 12px 20px max(12px, env(safe-area-inset-left));
+    border-top: 0;
+    border-right: 1px solid var(--rule);
+  }
+
+  .tabs a {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 16px;
+    font-size: var(--size-body);
+  }
+}

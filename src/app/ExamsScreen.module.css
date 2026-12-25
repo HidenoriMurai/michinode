@@ -1,0 +1,30 @@
+.checked {
+  margin: 0;
+}
+
+.name {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
+.when {
+  font-size: var(--size-title);
+  font-weight: 700;
+}
+
+.event {
+  padding: 12px 0;
+}
+
+.event dd {
+  margin: 0;
+}
+
+.event :is(b, span) {
+  display: block;
+}
+
+.event b {
+  font-size: 1.125rem;
+}

@@ -36,7 +36,7 @@
   }
 }
 
-/* 章の色。話を作った章だけを足していく。 */
+/* 章の色。アイコンの線は、面の色に合わせて黒か白にする。 */
 [data-chapter="1"] {
   --chapter-fill: #f47230;
   --chapter-text: #b54708;
@@ -44,11 +44,142 @@
   --chapter-icon: #101114;
 }
 
+[data-chapter="2"] {
+  --chapter-fill: #00b894;
+  --chapter-text: #00775f;
+  --chapter-tint: #dbf5f0;
+  --chapter-icon: #101114;
+}
+
+[data-chapter="3"] {
+  --chapter-fill: #257de0;
+  --chapter-text: #1a66c2;
+  --chapter-tint: #e0edfb;
+  --chapter-icon: #ffffff;
+}
+
+[data-chapter="4"] {
+  --chapter-fill: #ec4647;
+  --chapter-text: #c42f31;
+  --chapter-tint: #fce5e5;
+  --chapter-icon: #ffffff;
+}
+
+[data-chapter="5"] {
+  --chapter-fill: #6a4ce2;
+  --chapter-text: #6243dc;
+  --chapter-tint: #eae6fb;
+  --chapter-icon: #ffffff;
+}
+
+[data-chapter="6"] {
+  --chapter-fill: #008a17;
+  --chapter-text: #007a14;
+  --chapter-tint: #dbefdf;
+  --chapter-icon: #ffffff;
+}
+
+[data-chapter="7"] {
+  --chapter-fill: #ee7fac;
+  --chapter-text: #b8306f;
+  --chapter-tint: #fdedf3;
+  --chapter-icon: #101114;
+}
+
+[data-chapter="8"] {
+  --chapter-fill: #f2a600;
+  --chapter-text: #8a5f00;
+  --chapter-tint: #fdf3db;
+  --chapter-icon: #101114;
+}
+
+[data-chapter="9"] {
+  --chapter-fill: #1ba7d4;
+  --chapter-text: #0b6a8c;
+  --chapter-tint: #def2f9;
+  --chapter-icon: #101114;
+}
+
+[data-chapter="10"] {
+  --chapter-fill: #76a800;
+  --chapter-text: #4f7000;
+  --chapter-tint: #eef6da;
+  --chapter-icon: #101114;
+}
+
+[data-chapter="11"] {
+  --chapter-fill: #c03ad1;
+  --chapter-text: #9a1fab;
+  --chapter-tint: #f8e6fa;
+  --chapter-icon: #ffffff;
+}
+
 @media (prefers-color-scheme: dark) {
   [data-chapter="1"] {
     --chapter-fill: #e76624;
     --chapter-text: #f58a52;
     --chapter-tint: #452c22;
+  }
+
+  [data-chapter="2"] {
+    --chapter-fill: #00a888;
+    --chapter-text: #22c3a4;
+    --chapter-tint: #163936;
+  }
+
+  [data-chapter="3"] {
+    --chapter-fill: #338ced;
+    --chapter-text: #5ba6f5;
+    --chapter-tint: #21334b;
+  }
+
+  [data-chapter="4"] {
+    --chapter-fill: #eb6263;
+    --chapter-text: #f27e7f;
+    --chapter-tint: #452b2f;
+  }
+
+  [data-chapter="5"] {
+    --chapter-fill: #9887ef;
+    --chapter-text: #a99bf5;
+    --chapter-tint: #35324b;
+    --chapter-icon: #101114;
+  }
+
+  [data-chapter="6"] {
+    --chapter-fill: #0aac23;
+    --chapter-text: #3cc452;
+    --chapter-tint: #183a22;
+  }
+
+  [data-chapter="7"] {
+    --chapter-fill: #e24d8b;
+    --chapter-text: #f07fb0;
+    --chapter-tint: #442737;
+  }
+
+  [data-chapter="8"] {
+    --chapter-fill: #d28e05;
+    --chapter-text: #e6a71f;
+    --chapter-tint: #40341c;
+  }
+
+  [data-chapter="9"] {
+    --chapter-fill: #1fa3cc;
+    --chapter-text: #4cbbe0;
+    --chapter-tint: #183742;
+  }
+
+  [data-chapter="10"] {
+    --chapter-fill: #76a213;
+    --chapter-text: #9cc63a;
+    --chapter-tint: #2c3a18;
+  }
+
+  [data-chapter="11"] {
+    --chapter-fill: #c860d6;
+    --chapter-text: #dc86e6;
+    --chapter-tint: #40284a;
   }
 }
 
