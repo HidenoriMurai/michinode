@@ -1,0 +1,83 @@
+.main {
+  display: grid;
+  gap: var(--card-gap);
+  align-content: start;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 6px max(var(--page-margin), env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(var(--page-margin), env(safe-area-inset-left));
+}
+
+/* 中身が替わったときに先頭へ移すだけで、押す場所ではないので、枠を出さない。 */
+.main:focus-visible {
+  outline: none;
+}
+
+.card,
+.summary {
+  margin: 0;
+  padding: var(--card-padding);
+  border-radius: var(--card-radius);
+  background: var(--card);
+}
+
+.summary {
+  padding-block: 24px;
+  font-size: var(--size-title);
+  font-weight: 700;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+
+.card h2 {
+  margin: 0;
+  color: var(--text-sub);
+  font-size: var(--size-note);
+}
+
+.card p {
+  margin: 4px 0 0;
+  font-weight: 700;
+}
+
+.terms {
+  margin: 0;
+}
+
+.terms > div {
+  padding: 10px 0;
+}
+
+.terms > div + div {
+  border-top: 1px solid var(--rule);
+}
+
+.terms dt {
+  font-weight: 700;
+}
+
+.terms dd {
+  margin: 0;
+  color: var(--text-sub);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 24px;
+}
+
+.links button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}

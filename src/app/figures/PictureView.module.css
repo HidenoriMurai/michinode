@@ -1,0 +1,70 @@
+.switches {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+
+.bars,
+.steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bars {
+  gap: 10px;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: 2.5em 1fr 4em;
+  gap: 8px;
+  align-items: center;
+}
+
+.bars b {
+  text-align: end;
+}
+
+.track span {
+  display: block;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--chapter-fill);
+}
+
+.steps {
+  gap: 34px;
+}
+
+.steps li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+
+/* 次の段へ進む矢印 */
+.steps li + li::before {
+  position: absolute;
+  top: -23px;
+  width: 10px;
+  height: 10px;
+  border: solid var(--control-border);
+  border-width: 0 2px 2px 0;
+  content: "";
+  rotate: 45deg;
+}
+
+.steps b {
+  font-size: var(--size-title);
+  line-height: 1.4;
+}
+
+.steps span {
+  color: var(--text-sub);
+  font-size: var(--size-note);
+}

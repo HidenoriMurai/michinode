@@ -1,0 +1,27 @@
+/* 押す場所を44px以上にするため、狭い画面では4個ずつ2段にする。 */
+.switches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.switches button {
+  padding: 6px 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--soft);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* 最後に押した場所 */
+.switches button[data-pressed="true"] {
+  background: var(--chapter-tint);
+}
+
+@container (min-width: 520px) {
+  .switches {
+    grid-template-columns: repeat(8, 1fr);
+  }
+}

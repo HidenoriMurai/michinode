@@ -1,18 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
-
-async function signIn(page: Page) {
-  await page.goto("/");
-  await page.getByLabel("鍵").fill(process.env.LOGIN_KEY ?? "");
-  await page.getByRole("button", { name: "ログイン" }).click();
-  await expect(page.getByText("ログイン中")).toBeVisible();
-}
-
-/** 端末の控えができるまで待つ。 */
-async function waitForOfflineReady(page: Page) {
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-  });
-}
+import { expect, test } from "@playwright/test";
+import { collectProblems, overflow, signIn, waitForOfflineReady } from "./support";
 
 test("鍵でログインすると概要が出て、開き直しても続く", async ({ page }) => {
   await signIn(page);
@@ -33,26 +20,15 @@ test("違う鍵では入れず、入れ直せる", async ({ page }) => {
 });
 
 test("ログイン画面も概要も、横にはみ出さない", async ({ page }) => {
-  const overflow = () =>
-    page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
   await page.goto("/");
   await expect(page.getByLabel("鍵")).toBeVisible();
-  expect(await overflow()).toBeLessThanOrEqual(0);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
   await signIn(page);
-  expect(await overflow()).toBeLessThanOrEqual(0);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
 
 test("安全のためのヘッダーが付き、画面がそれに反しない", async ({ page }) => {
-  const problems: string[] = [];
-  page.on("console", (message) => {
-    // ログイン前の401は、ブラウザがいつも記録に出す。
-    if (message.type() === "error" && !message.text().includes("401")) {
-      problems.push(message.text());
-    }
-  });
-  page.on("pageerror", (error) => problems.push(error.message));
+  const problems = collectProblems(page);
   const response = await page.goto("/");
   expect(response?.headers()["content-security-policy"]).toContain("default-src 'none'");
   await signIn(page);

@@ -1,0 +1,58 @@
+.face {
+  display: grid;
+  justify-items: center;
+  line-height: 1.4;
+}
+
+.sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 8px;
+}
+
+.sum b {
+  font-size: var(--size-value);
+  line-height: 1.4;
+}
+
+/* 「切」は枠だけで左、「入」は塗って右に寄せる。 */
+.lever {
+  display: flex;
+  width: 46px;
+  height: 28px;
+  margin: 3px 0;
+  padding: 2px;
+  border: 2px solid var(--control-border);
+  border-radius: 999px;
+  background: var(--card);
+}
+
+.lever::before {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--control-border);
+  content: "";
+  transition: translate 0.15s;
+}
+
+.face b {
+  color: var(--text-sub);
+  font-size: var(--size-title);
+}
+
+.face[data-on="true"] .lever {
+  border-color: var(--chapter-text);
+  background: var(--chapter-text);
+}
+
+.face[data-on="true"] .lever::before {
+  background: var(--card);
+  translate: 18px;
+}
+
+.face[data-on="true"] b {
+  color: var(--chapter-text);
+}
