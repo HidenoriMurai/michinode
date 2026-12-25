@@ -16,7 +16,7 @@ description: CLAUDE.mdルール、docs主導の設計判断、プロジェクト
 - `CLAUDE.md`
 - `README.md`
 - `docs/quality/project.md`
-- `docs/architecture-template.md` または実プロジェクトのarchitecture docs
+- `docs/architecture.md`
 - 関連する機能定義、機能別品質仕様、architecture docs、runbook
 - 依存定義/workspace設定、CI設定、配布/配置設定、env example
 

@@ -8,7 +8,7 @@
 
 ### 導入コース
 
-選択中のコースは **Standard** です。導入先では、この行のコース名だけを書き換えて選択を残す。未指定時は Standard。全コースで同じスキルを使え、コースを変えても既存の設定やプロジェクト固有の必須条件は維持する。
+選択中のコースは **Standard** です。ほかの人が使い始める段階2の前に Production へ上げる。コースを替えるときは、この行のコース名だけを書き換える。全コースで同じスキルを使え、コースを変えても既存の設定やプロジェクト固有の必須条件は維持する。
 
 | 工程 | Light（試作） | Standard（通常の開発） | Production（本番運用） |
 | --- | --- | --- | --- |
@@ -20,7 +20,7 @@
 
 コースは導入する工程を選ぶ目安。下の実行モードは今回の変更をどこまで調べるかを決める。Light でも権限変更は広く調べ、Production でも誤字だけの修正で負荷試験を繰り返さない。
 
-公開の有無は[リリース確認表](../operations/release-checklist.md)で判断する。両検査には手元の有効な結果も使える。Production では別途CIの成功も必要になる。導入先の必須条件は維持する。コース選択や検査の合格は設定変更や外部操作の許可を兼ねない。
+公開の有無は[リリース確認表](../operations/release-checklist.md)で判断する。両検査には手元の有効な結果も使える。Production では別途CIの成功も必要になる。プロジェクト固有の必須条件は維持する。コース選択や検査の合格は設定変更や外部操作の許可を兼ねない。
 
 ## 2. チェック階層
 
@@ -62,7 +62,7 @@ flowchart TD
   F --> H["docs/quality/features/<slug>.md"]
   E --> I["CLAUDE.md"]
   E --> J["docs/quality/project.md"]
-  E --> M["docs/architecture-template.md"]
+  E --> M["docs/architecture.md"]
   F --> N["docs/feature-template.md"]
   L --> K
 ```
@@ -101,23 +101,23 @@ flowchart TD
 | `.github/` | PRテンプレート、Issue / PR運用、レビュー運用、シークレットや外部サービス前提の混入。 |
 | 依存関係 / 設定 | lockfile、build設定、runtime version、実行時設定、CI、配布/反映前提、既存コマンドへの影響。 |
 
-## 6. プロジェクト固有ルールの追加
+## 6. プロジェクト固有のルール
 
-michinode の部品の境界、ログイン、外部サービス、保存するデータ、公開の決まりは、[アーキテクチャ](../architecture.md)を正とする。
+michinode の部品の境界、ログイン、外部サービス、保存するデータ、公開の決まりは、[アーキテクチャ](../architecture.md)を正とする。確認のときは、次の章と照らし合わせる。
 
-対象プロジェクトへコピーした後、必要に応じて次を追記する。
-
-- 実行単位、モジュール構成、配布/運用構成。
-- 表示/操作、domain、repository、service、adapter、infrastructureなどの依存境界。
-- 認証、認可、管理者権限、tenant、user-owned dataの扱い。
-- 外部サービス、永続化、ファイル/オブジェクト保管、queue、job/functionの境界。
-- secret、公開可能key、ログ、個人情報、監査情報の扱い。
-- release、検証環境、本番環境、実機確認の運用。
-- プロジェクト固有の品質ゲートコマンド。
+| 確認すること | 見る場所 |
+| --- | --- |
+| 部品の分け方と、使ってよいもの | [3章](../architecture.md#3-部品の分け方) |
+| 記録の同期、端末の控え | [4章](../architecture.md#4-データの流れ) |
+| ログイン、本人の確認 | [5章](../architecture.md#5-ログインと本人の確認) |
+| 外部サービス、0円に保つ決まり | [6章](../architecture.md#6-外部のサービスとの境界) |
+| 保存するデータ、表の変更 | [7章](../architecture.md#7-保存するデータ) |
+| 秘密の値、公開リポジトリに入れないもの、ログ | [8章](../architecture.md#8-安全のための決まり) |
+| 環境、公開、戻し方 | [10章](../architecture.md#10-環境と公開) |
 
 ## 7. 機能別品質仕様
 
-機能別品質仕様を導入したプロジェクトでは、[品質仕様テンプレート](feature-template.md) を `docs/quality/features/<slug>.md` にコピーし、同じslugの機能定義と1対1で管理する。
+機能を実装するときは、[品質仕様テンプレート](feature-template.md) を `docs/quality/features/<slug>.md` にコピーし、同じslugの機能定義と1対1で管理する。
 
 ## 8. 品質チェックSkill定義
 
@@ -141,16 +141,17 @@ Claude Code は `.claude/skills/` のスキルをこのプロジェクトで自�
 
 ## 9. ローカルで優先するテスト
 
-品質チェックスキルからは、まずリポジトリに定義済みのscripts、task runner、言語/プラットフォーム標準コマンドを優先する。以下は記入例であり、対象プロジェクトの実コマンドへ置き換える。
+まだコードがないため、次は予定の名前。実装の最初に `package.json` の `scripts` へ登録し、実際に動くことを確かめてから、この節の「予定」を外す。
 
-```text
-<lint または静的解析コマンド>
-<型検査コマンド（該当する場合）>
-<単体/結合テストコマンド>
-<ビルドまたは成果物生成コマンド（該当する場合）>
-<format/docs確認コマンド>
-<プラットフォーム固有のスモーク確認コマンド（該当する場合）>
-```
+| コマンド（予定） | 確かめること | 道具 |
+| --- | --- | --- |
+| `pnpm lint` | 書き方 | Biome |
+| `pnpm typecheck` | 型。`core` と `content` がブラウザの機能を使っていないこと | TypeScript |
+| `pnpm test` | 計算、教材、API | Vitest |
+| `pnpm build` | 公開用のファイルを作れること | Vite |
+| `pnpm e2e` | 主な流れ、オフライン、明暗、キーボード | Playwright |
+
+対象ごとに何を確かめるかは、アーキテクチャの[品質の確認](../architecture.md#9-品質の確認)に、道具の版は[技術スタックと版](../architecture.md#技術スタックと版)にある。
 
 ローカル実行環境、E2E、実機確認、外部サービス連携を実行しない場合は、未実行理由と残るリスクを報告する。
 
@@ -158,7 +159,7 @@ Claude Code は `.claude/skills/` のスキルをこのプロジェクトで自�
 
 このリポジトリは公開のため、すべての push の前に、リポジトリのルートで次の2つを実行する。作業ブランチの push も対象。
 
-前提は gitleaks と Semgrep（`brew install gitleaks semgrep`）。8.30.1 と 1.190.0 で確認した。
+前提は gitleaks と Semgrep（`brew install gitleaks semgrep`）。確認した版は[技術スタックと版](../architecture.md#技術スタックと版)にある。
 
 ```sh
 gitleaks git --redact --log-opts="--all" .
