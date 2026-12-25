@@ -1,13 +1,16 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { OUTLINE } from "../../content/outline";
+import { fixTime, type SyncResponse, syncRequestSchema } from "../core/records";
 import { loginRequestSchema, type SessionResponse } from "../core/session";
-import type { Authenticate, KeyLogin, UserId, UserStore } from "./ports";
+import type { Authenticate, KeyLogin, RecordStore, UserId, UserStore } from "./ports";
 
 export type ApiDependencies = {
   authenticate: Authenticate;
   /** 鍵でのログイン。手元の開発のように、いつもログイン中なら渡さない。 */
   login?: KeyLogin;
   users: UserStore;
+  records: RecordStore;
   /** 今の時刻。世界標準時のミリ秒 */
   now: () => number;
   /** 推測できない番号を作る */
@@ -16,11 +19,16 @@ export type ApiDependencies = {
 
 type ApiEnv = { Variables: { userId: UserId } };
 
-/** 鍵を送るだけなので、大きな内容は読まずに断る。 */
-const limitBody = bodyLimit({
-  maxSize: 1024,
-  onError: (c) => c.json({ error: "too_large" }, 413),
-});
+/** 大きすぎる内容は、読まずに断る。 */
+const limitBody = (maxSize: number) =>
+  bodyLimit({ maxSize, onError: (c) => c.json({ error: "too_large" }, 413) });
+
+/** 鍵1つ分 */
+const LOGIN_SIZE = 1024;
+/** 記録を上限の件数まで送っても、収まる大きさ */
+const SYNC_SIZE = 100 * 1024;
+
+const lessonIds = new Set<string>(OUTLINE.flatMap(({ lessons }) => [...lessons]));
 
 /** 自分の画面から送られた通信かどうか。 */
 function isFromOwnPage(request: Request): boolean {
@@ -45,7 +53,7 @@ export function createApi(deps: ApiDependencies): Hono<ApiEnv> {
 
   const { login } = deps;
   if (login) {
-    app.post("/api/login", limitBody, async (c) => {
+    app.post("/api/login", limitBody(LOGIN_SIZE), async (c) => {
       const body = loginRequestSchema.safeParse(await c.req.json().catch(() => null));
       const cookie = body.success ? await login.signIn(body.data.key) : null;
       if (!cookie) return c.json({ error: "unauthorized" }, 401);
@@ -72,6 +80,23 @@ export function createApi(deps: ApiDependencies): Hono<ApiEnv> {
     const cookie = await login?.renew();
     if (cookie) c.header("Set-Cookie", cookie);
     return c.json({ status: "signed-in" } satisfies SessionResponse);
+  });
+
+  app.post("/api/sync", limitBody(SYNC_SIZE), async (c) => {
+    const body = syncRequestSchema.safeParse(await c.req.json().catch(() => null));
+    if (!body.success) return c.json({ error: "bad_request" }, 400);
+
+    const now = deps.now();
+    const { since, records, resetAt } = body.data;
+    const saved = await deps.records.sync(c.get("userId"), {
+      since,
+      resetAt: fixTime(resetAt, now),
+      records: records
+        // 教材にない話は受け取らない。古い版のアプリから届くことがあるので、断らずに外す。
+        .filter(({ kind, item }) => kind === "last" || lessonIds.has(item))
+        .map((record) => ({ ...record, at: fixTime(record.at, now) })),
+    });
+    return c.json({ ...saved, now } satisfies SyncResponse);
   });
 
   app.notFound((c) => c.json({ error: "not_found" }, 404));

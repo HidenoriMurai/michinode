@@ -1,3 +1,5 @@
+import type { SyncRequest, SyncResponse } from "../core/records";
+
 /**
  * APIが外の仕組みに求める約束。
  * 公開先やデータベースを替えるときは、この形に合う部品を作って渡す。
@@ -40,4 +42,14 @@ export type UserStore = {
    * 同じ相手で同時に呼ばれても、利用者は1人しか作らない。
    */
   findOrCreate(identity: Identity, newUser: NewUser): Promise<UserId>;
+};
+
+export type RecordStore = {
+  /**
+   * 利用者の記録を書き、変わったものを返す。
+   * - 記録は、日時の新しいものだけを書く。同じ日時なら、今あるほうを残す。
+   * - 消した日時より前の記録は、書かず、残さない。
+   * - 同期番号を進めるところから読むところまでを、1つのまとまりで確定する。
+   */
+  sync(userId: UserId, request: SyncRequest): Promise<Omit<SyncResponse, "now">>;
 };
