@@ -151,3 +151,20 @@ Claude Code は `.claude/skills/` のスキルをこのプロジェクトで自�
 ```
 
 ローカル実行環境、E2E、実機確認、外部サービス連携を実行しない場合は、未実行理由と残るリスクを報告する。
+
+### 公開前の検査コマンド
+
+このリポジトリは公開のため、すべての push の前に、リポジトリのルートで次の2つを実行する。作業ブランチの push も対象。
+
+前提は gitleaks と Semgrep（`brew install gitleaks semgrep`）。8.30.1 と 1.190.0 で確認した。
+
+```sh
+gitleaks git --redact --log-opts="--all" .
+semgrep scan --config p/default --metrics=off --disable-version-check --error .
+```
+
+- 送信するコミットを作ってから、未コミットの変更がない状態で実行する。どちらかが失敗または未実行なら push しない。
+- gitleaks はコミット履歴を検査する。未コミットの内容は対象外。
+- Semgrep は Git 管理下のファイルを検査する。ルールの取得に通信が必要で、利用統計の送信は止めている。
+- Semgrep は無料のコミュニティルールを使う。言語を追加したときは、対象ファイルが解析されたことを出力の件数と対象言語で確認する。
+- 結果は[リリース確認表](../operations/release-checklist.md#検査結果の記録)の項目に沿って PR に記録する。
