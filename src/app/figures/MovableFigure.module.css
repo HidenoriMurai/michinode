@@ -12,25 +12,47 @@
   font-size: var(--size-note);
 }
 
-/* 結果が1行でも2行でも、下のボタンが動かないようにする。 */
+/* 結果が1行でも3行でも、下のボタンが動かないようにする。 */
 .result {
   display: grid;
   align-content: center;
-  min-height: calc(3em + 16px);
+  min-height: calc(4.5em + 16px);
   padding: 8px 12px;
   border-radius: 14px;
   background: var(--soft);
   line-height: 1.5;
 }
 
+.press,
 .reset {
-  height: 46px;
+  min-height: 46px;
+  padding: 0 16px;
   border: 0;
   border-radius: 999px;
-  background: var(--card);
-  box-shadow: inset 0 0 0 1.5px var(--control-border);
-  color: inherit;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+}
+
+.press {
+  background: var(--chapter-text);
+  color: var(--on-chapter-text);
+}
+
+.reset {
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--control-border);
+  color: inherit;
+}
+
+.note {
+  color: var(--text-sub);
+  font-size: var(--size-note);
+  line-height: 1.5;
+}
+
+@container (min-width: 460px) {
+  .result {
+    min-height: calc(3em + 16px);
+  }
 }

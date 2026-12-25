@@ -1,0 +1,87 @@
+.axis {
+  color: var(--text-sub);
+  font-size: var(--size-note);
+}
+
+.axis[data-end="true"] {
+  text-align: end;
+}
+
+.plot {
+  position: relative;
+  height: 170px;
+  border: solid var(--control-border);
+  border-width: 0 0 2px 2px;
+}
+
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.plot polyline {
+  fill: none;
+  stroke: var(--control-border);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.plot polyline[data-tone="on"] {
+  stroke: var(--chapter-text);
+}
+
+.plot polyline[data-tone="gone"] {
+  stroke-dasharray: 5 5;
+  stroke-width: 2;
+}
+
+.plot i {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  background: var(--control-border);
+  translate: -50% -50%;
+}
+
+.plot i[data-tone="on"] {
+  width: 18px;
+  height: 18px;
+  background: var(--chapter-text);
+}
+
+/* 塗らない点 */
+.plot i[data-tone="gone"] {
+  border-color: var(--chapter-text);
+  background: var(--card);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 6px 0 0;
+  padding: 0;
+  font-size: var(--size-note);
+  list-style: none;
+}
+
+.legend li::before {
+  display: inline-block;
+  width: 22px;
+  margin-right: 6px;
+  border-top: 3px solid var(--control-border);
+  content: "";
+  vertical-align: 4px;
+}
+
+.legend li[data-tone="on"]::before {
+  border-color: var(--chapter-text);
+}
+
+.legend li[data-tone="gone"]::before {
+  border-top-style: dashed;
+}

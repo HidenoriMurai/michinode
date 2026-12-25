@@ -1,0 +1,383 @@
+.bars,
+.steps,
+.cards,
+.facts,
+.program {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 量の大小 */
+.bars {
+  gap: 10px;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  align-items: baseline;
+}
+
+.bars .track {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--soft);
+}
+
+.fill {
+  display: block;
+  height: 18px;
+  border-radius: 7px;
+  background: var(--chapter-fill);
+  transition: width 0.2s;
+}
+
+.bars li[data-tone="off"] .fill {
+  background: var(--control-border);
+}
+
+.bars li[data-tone="gone"] .fill {
+  border: 2px dashed var(--control-border);
+  background: none;
+}
+
+/* プログラム */
+.program {
+  overflow-x: auto;
+  padding: 6px 0;
+  border-radius: 12px;
+  background: var(--soft);
+  counter-reset: line;
+}
+
+.program li {
+  display: flex;
+  gap: 10px;
+  padding: 1px 10px 1px 0;
+  border-left: 4px solid transparent;
+  counter-increment: line;
+}
+
+.program li::before {
+  width: 1.6em;
+  color: var(--text-sub);
+  content: counter(line);
+  font-size: var(--size-note);
+  text-align: end;
+}
+
+.program code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: var(--size-note);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.program li[data-now="true"] {
+  border-left-color: var(--chapter-text);
+  background: var(--chapter-tint);
+  font-weight: 700;
+}
+
+/* 作り物の画面 */
+.screen {
+  overflow: hidden;
+  border: 2px solid var(--control-border);
+  border-radius: 14px;
+}
+
+.screen p {
+  padding: 5px 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.screen .title {
+  background: var(--soft);
+  color: var(--text-sub);
+  font-size: var(--size-note);
+}
+
+.screen p[data-tone="on"] {
+  background: var(--chapter-tint);
+  color: var(--chapter-text);
+  font-weight: 700;
+}
+
+.screen p[data-tone="off"] {
+  color: var(--text-sub);
+}
+
+.screen p[data-tone="gone"] {
+  color: var(--text-sub);
+  text-decoration: line-through;
+}
+
+@container (min-width: 460px) {
+  .cards[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .facts {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+}
+
+/* 流れ */
+.steps {
+  gap: 24px;
+}
+
+.steps li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 7px 10px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--soft);
+  text-align: center;
+}
+
+.steps li[data-now="true"] {
+  border-color: var(--chapter-text);
+  background: var(--chapter-tint);
+}
+
+/* 次の段へ進む矢印 */
+.steps li + li::before {
+  position: absolute;
+  top: -21px;
+  width: 10px;
+  height: 10px;
+  border: solid var(--control-border);
+  border-width: 0 2px 2px 0;
+  content: "";
+  rotate: 45deg;
+}
+
+.steps b {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.steps span {
+  color: var(--text-sub);
+  font-size: var(--size-note);
+}
+
+.loop {
+  margin-top: 8px;
+  color: var(--text-sub);
+  font-size: var(--size-note);
+  text-align: center;
+}
+
+.loop::before {
+  content: "↑ ";
+}
+
+/* 違いを並べる */
+.cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cards[data-count="1"] {
+  grid-template-columns: 1fr;
+}
+
+.cards[data-count="3"] {
+  grid-template-columns: 1fr;
+}
+
+.cards li {
+  display: grid;
+  align-content: center;
+  padding: 12px 10px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--soft);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.cards b {
+  color: var(--chapter-text);
+  font-size: var(--size-reading);
+}
+
+.cards span {
+  font-size: 0.9375rem;
+}
+
+.cards li[data-tone="on"] {
+  border-color: var(--chapter-text);
+  background: var(--chapter-tint);
+}
+
+.cards li[data-tone="off"] :is(b, span) {
+  color: var(--text-sub);
+}
+
+.cards li[data-tone="gone"] {
+  border: 2px dashed var(--control-border);
+  background: none;
+}
+
+.cards li[data-tone="gone"] :is(b, span) {
+  color: var(--text-sub);
+}
+
+/* 表 */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table caption {
+  padding-bottom: 4px;
+  color: var(--text-sub);
+  font-size: var(--size-note);
+  font-weight: 700;
+  text-align: start;
+}
+
+.table :is(th, td) {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+/* 短い言葉は途中で折らない。画面を拡大したときなど、幅が足りないときは折る */
+@container (min-width: 290px) {
+  .table td[data-short] {
+    white-space: nowrap;
+  }
+}
+
+.table th {
+  color: var(--text-sub);
+  font-size: var(--size-note);
+  font-weight: 600;
+}
+
+.table tr[data-tone="on"] td {
+  background: var(--chapter-tint);
+  color: var(--chapter-text);
+  font-weight: 700;
+}
+
+.table tr[data-tone="off"] td {
+  color: var(--text-sub);
+}
+
+/* 重なり */
+.nest {
+  display: grid;
+  gap: 8px;
+  padding: 8px 9px;
+  border: 2px solid var(--chapter-text);
+  border-radius: 14px;
+  background: var(--chapter-tint);
+  line-height: 1.4;
+}
+
+.nest > p {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.tag {
+  flex: none;
+  margin-left: auto;
+  color: var(--chapter-text);
+  font-size: var(--size-note);
+  font-weight: 700;
+}
+
+.nest[data-shut="true"] {
+  border: 2px dashed var(--control-border);
+  background: var(--card);
+}
+
+.nest[data-shut="true"] > p,
+.nest[data-shut="true"] > p > .tag {
+  color: var(--text-sub);
+}
+
+.big {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.big b {
+  font-size: var(--size-title);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.big span {
+  color: var(--text-sub);
+}
+
+/* 名前と値 */
+.facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
+  gap: 6px;
+}
+
+.facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+.facts dt {
+  color: var(--text-sub);
+  font-size: var(--size-note);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.facts > div[data-tone="on"] {
+  border-color: var(--chapter-text);
+  background: var(--chapter-tint);
+}
+
+.facts > div[data-tone="on"] dd {
+  color: var(--chapter-text);
+}
+
+.facts > div[data-tone="gone"] {
+  border: 2px dashed var(--control-border);
+  background: none;
+}
+
+.facts > div:is([data-tone="gone"], [data-tone="off"]) dd {
+  color: var(--text-sub);
+}

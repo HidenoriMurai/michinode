@@ -1,0 +1,55 @@
+.switches {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+
+.side {
+  position: relative;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 21px;
+}
+
+.side > section {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 左右の境目 */
+.side > section + section::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -11px;
+  border-left: 1px solid var(--rule);
+  content: "";
+}
+
+.side h2 {
+  margin: 0;
+  font-size: var(--size-body);
+  line-height: 1.4;
+}
+
+.side small {
+  display: block;
+  color: var(--text-sub);
+  font-size: var(--size-note);
+  font-weight: 400;
+}
+
+.stack {
+  display: grid;
+  gap: 14px;
+}
+
+.stack > div {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}

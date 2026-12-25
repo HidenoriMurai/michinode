@@ -1,0 +1,123 @@
+.rows {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.label {
+  padding-bottom: 2px;
+  color: var(--text-sub);
+  font-size: var(--size-note);
+}
+
+.cells {
+  display: flex;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 1文字のマスは同じ幅にそろえ、長い言葉のマスだけ広げる。 */
+.cells li {
+  display: grid;
+  flex: 0 1 auto;
+  align-content: end;
+  justify-items: center;
+  min-width: min(44px, calc(100% / var(--count) - 3px));
+}
+
+.cells span {
+  color: var(--text-sub);
+  font-size: var(--size-note);
+  line-height: 1.4;
+}
+
+.cells b {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 5px;
+  border: 2px solid var(--control-border);
+  border-radius: 8px;
+  background: var(--card);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.cells li[data-tone="on"] b {
+  border-color: var(--chapter-text);
+  background: var(--chapter-text);
+  color: var(--on-chapter-text);
+}
+
+.cells li[data-tone="off"] b {
+  border-color: transparent;
+  background: var(--soft);
+  color: var(--text-sub);
+  font-weight: 400;
+}
+
+.cells li[data-tone="gone"] b {
+  border-style: dashed;
+  color: var(--text-sub);
+  font-weight: 400;
+}
+
+.pixels {
+  display: block;
+  width: min(100%, 240px);
+  margin: 0 auto;
+  border: 1px solid var(--control-border);
+  border-radius: 6px;
+}
+
+.tiles {
+  display: grid;
+  gap: 2px;
+}
+
+.tiles i {
+  aspect-ratio: 1;
+}
+
+.tiles i,
+.legend i {
+  border-radius: 2px;
+  background: var(--control-border);
+}
+
+.tiles i[data-tone="on"],
+.legend i[data-tone="on"] {
+  background: var(--chapter-text);
+}
+
+.tiles i[data-tone="off"],
+.legend i[data-tone="off"] {
+  background: var(--rule);
+}
+
+.tiles i[data-tone="gone"],
+.legend i[data-tone="gone"] {
+  border: 2px solid var(--chapter-text);
+  background: none;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: var(--size-note);
+  list-style: none;
+}
+
+.legend i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: -2px;
+}

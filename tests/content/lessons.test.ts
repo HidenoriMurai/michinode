@@ -1,50 +1,195 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { LESSONS } from "../../content";
+import { CHAPTERS, LESSONS } from "../../content";
 import { TERMS } from "../../content/terms";
+import type { Lesson } from "../../src/core/lesson";
+import type { Picture } from "../../src/core/picture";
 
-const duplicates = (values: string[]) => values.filter((v, i) => values.indexOf(v) !== i);
+const figures = Object.keys(import.meta.glob("../../src/core/figures/*.ts")).map((path) =>
+  path.replace(/^.*\/(\w+)\.ts$/, "$1"),
+);
+const coverage = readFileSync("docs/design/content-coverage.md", "utf8");
+const design = readFileSync("docs/design/content-design.md", "utf8");
 
-describe("教材", () => {
-  it("話の記号と、用語の名前が重ならない", () => {
+const duplicates = (values: readonly string[]) => values.filter((v, i) => values.indexOf(v) !== i);
+const sentences = (text: string) => text.match(/。/g)?.length ?? 0;
+/** 書き方の違い（空白、大文字、全角）をそろえる。 */
+const plain = (text: string) => text.normalize("NFKC").toLowerCase().replace(/\s/g, "");
+
+/** `## 番号.` で始まる章の、表の行 */
+function rowsOf(document: string, chapter: number): string[][] {
+  const [, rest = ""] = document.split(new RegExp(`^## ${chapter}\\. .*$`, "m"));
+  const [section = ""] = rest.split(/^## /m);
+  return section
+    .split("\n")
+    .filter((line) => line.startsWith("|") && !line.startsWith("| ---"))
+    .map((line) =>
+      line
+        .split("|")
+        .slice(1, -1)
+        .map((cell) => cell.trim()),
+    );
+}
+
+const idsIn = (text: string) => [...text.matchAll(/`(\w+)`/g)].map(([, id = ""]) => id);
+const lessonOf = (id: string): Lesson => {
+  const lesson = LESSONS.find((other) => other.id === id);
+  if (!lesson) throw new Error(`話 ${id} がない`);
+  return lesson;
+};
+
+function textsOf(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (typeof value !== "object" || value === null) return [];
+  return Object.values(value).flatMap(textsOf);
+}
+
+describe("教材の全体", () => {
+  it("11章122話が、教材設計の一覧と同じ順、題、コマ数、動かし方で並ぶ", () => {
+    const listed = rowsOf(design, 4)
+      .filter(([id = "", , , , , figure]) => /^`\w+`$/.test(id) && figure)
+      .map(([id = "", title = "", frames = "", audience, moves]) => ({
+        id: id.slice(1, -1),
+        title,
+        frames: frames.split("＋").reduce((sum, count) => sum + Number(count), 0),
+        focus: audience === "支援士" ? ["sc"] : [],
+        moves,
+      }));
+    expect(listed).toHaveLength(122);
+    expect(CHAPTERS).toHaveLength(11);
+    expect(
+      LESSONS.map(({ id, title, frames, focus, moves }) => ({
+        id,
+        title,
+        frames: frames.length,
+        focus,
+        moves,
+      })),
+    ).toEqual(listed);
+  });
+
+  it("1つの章は12話まで", () => {
+    for (const { lessons } of CHAPTERS) expect(lessons.length).toBeLessThanOrEqual(12);
+  });
+
+  it("話の記号と、コマの文が重ならない", () => {
     expect(duplicates(LESSONS.map(({ id }) => id))).toEqual([]);
-    expect(duplicates(Object.values(TERMS).map(({ name }) => name))).toEqual([]);
+    for (const { frames } of LESSONS) {
+      expect(duplicates(frames.map(({ text }) => text))).toEqual([]);
+    }
   });
 
-  describe.each(LESSONS)("$id", ({ frames, summary, terms, field }) => {
-    it("4〜6コマで、動かす図がある", () => {
-      expect(frames.length).toBeGreaterThanOrEqual(4);
-      expect(frames.length).toBeLessThanOrEqual(6);
-      expect(frames.some(({ figure }) => figure.kind === "movable")).toBe(true);
-    });
-
-    it("1コマの説明は3文までで、強調の【 】が閉じている", () => {
-      for (const { text } of frames) {
-        expect(text.match(/。/g)?.length ?? 0, text).toBeLessThanOrEqual(3);
-        expect(text.replace(/【[^【】]+】/g, ""), text).not.toMatch(/[【】]/);
-      }
-    });
-
-    it("まとめに、要約、用語、分野名がある", () => {
-      expect(summary).not.toBe("");
-      expect(terms.length).toBeGreaterThan(0);
-      expect(field).not.toBe("");
-    });
-
-    it("見る図の数が、計算と合っている", () => {
-      for (const { figure } of frames) {
-        if (figure.kind !== "switches" || !figure.sum) continue;
-        const weights = figure.switches.filter(({ on }) => on).map(({ caption }) => caption);
-        expect(figure.sum.formula).toBe(weights.join("＋"));
-        expect(figure.sum.total).toBe(weights.reduce((sum, weight) => sum + Number(weight), 0));
-      }
-    });
+  it("どの用語も、どれかの話のまとめに出てくる", () => {
+    const used = new Set(LESSONS.flatMap(({ terms }) => terms.map(({ name }) => name)));
+    expect(Object.keys(TERMS).filter((name) => !used.has(name))).toEqual([]);
   });
 
-  it("bitの文字の例が、実際の文字コードと合っている", () => {
-    const steps = LESSONS.flatMap(({ frames }) => frames.map(({ figure }) => figure))
-      .filter((figure) => figure.kind === "steps")
-      .map(({ steps }) => steps.map(({ title }) => title));
-    const code = "A".charCodeAt(0);
-    expect(steps).toContainEqual(["A", `${code}`, code.toString(2).padStart(8, "0")]);
+  it("動かす図と話が、1つずつ対応する", () => {
+    expect([...figures].sort()).toEqual(LESSONS.map(({ id }) => id).sort());
   });
+});
+
+describe("シラバスとの対応", () => {
+  it.each([2, 3, 4])("対応表の%d章の全部の項目に、話がある", (chapter) => {
+    const rows = rowsOf(coverage, chapter).filter(([, ...cells]) => idsIn(cells.join()).length);
+    expect(rows.length).toBeGreaterThan(10);
+    for (const row of rows) for (const id of idsIn(row.join())) expect(lessonOf(id)).toBeDefined();
+  });
+
+  it("新しい話に、決めた主な用語が入っている", () => {
+    const rows = rowsOf(coverage, 5).filter(([, id = ""]) => idsIn(id).length);
+    expect(rows).toHaveLength(59);
+    const missing = rows.flatMap(([, id = "", , , words = ""]) => {
+      const lesson = lessonOf(id.slice(1, -1));
+      const written = plain(textsOf([lesson.terms, lesson.frames, lesson.summary]).join());
+      return words
+        .split("、")
+        .filter((word) => !written.includes(plain(word)))
+        .map((word) => `${lesson.id}：${word}`);
+    });
+    expect(missing).toEqual([]);
+  });
+
+  it("1コマ足す話に、決めた内容が入っている", () => {
+    const rows = rowsOf(coverage, 6).filter(([id = ""]) => idsIn(id).length);
+    expect(rows).toHaveLength(23);
+    const missing = rows.flatMap(([id = "", added = ""]) => {
+      const lesson = lessonOf(id.slice(1, -1));
+      const written = plain(textsOf([lesson.terms, lesson.frames]).join());
+      const words = /（(.+)）$/.exec(added)?.[1]?.split("、") ?? [];
+      return words
+        .filter((word) => !written.includes(plain(word)))
+        .map((word) => `${lesson.id}：${word}`);
+    });
+    expect(missing).toEqual([]);
+  });
+});
+
+/** 見る図の数が合っていないところ */
+function flawsOf(picture: Picture): string[] {
+  switch (picture.kind) {
+    case "switches": {
+      if (!picture.sum) return [];
+      const weights = picture.switches.filter(([, on]) => on).map(([caption]) => caption);
+      const total = weights.reduce((sum, weight) => sum + Number(weight), 0);
+      return picture.sum.formula === weights.join("＋") && picture.sum.total === total
+        ? []
+        : ["重さの合計"];
+    }
+    case "table":
+      return picture.rows.every((row) => row.length === picture.head.length) ? [] : ["表の列の数"];
+    case "talk":
+      return picture.says.every(([from, to]) => Math.max(from, to) < picture.who.length)
+        ? []
+        : ["やり取りの相手"];
+    case "side":
+      return picture.sides.flatMap((side) => flawsOf(side.picture));
+    case "stack":
+      return picture.pictures.flatMap(flawsOf);
+    default:
+      return [];
+  }
+}
+
+describe.each(LESSONS)("$id", ({ frames, summary, terms, field }) => {
+  it("4〜6コマで、動かす図がある", () => {
+    expect(frames.length).toBeGreaterThanOrEqual(4);
+    expect(frames.length).toBeLessThanOrEqual(6);
+    expect(frames.some(({ figure }) => figure === "movable")).toBe(true);
+  });
+
+  it("1コマの説明は3文、130字までで、大事な言葉に印がある", () => {
+    for (const { text } of frames) {
+      expect(sentences(text), text).toBeLessThanOrEqual(3);
+      expect([...text.replace(/[【】]/g, "")].length, text).toBeLessThanOrEqual(130);
+      expect(text).toMatch(/【[^【】]+】/);
+      expect(text.replace(/【[^【】]+】/g, ""), text).not.toMatch(/[【】]/);
+    }
+  });
+
+  it("見る図の数が合っている", () => {
+    for (const { text, figure } of frames) {
+      if (figure !== "movable") expect(flawsOf(figure), text).toEqual([]);
+    }
+  });
+
+  it("まとめに、要約、用語、分野名がある", () => {
+    expect(summary).not.toBe("");
+    expect(terms.length).toBeGreaterThan(0);
+    expect(field).not.toBe("");
+  });
+
+  it("採点する言葉を使わない", () => {
+    expect(textsOf([frames, summary]).join()).not.toMatch(/正解|不正解/);
+  });
+});
+
+it("bitの文字の例が、実際の文字コードと合っている", () => {
+  const code = "A".charCodeAt(0);
+  const titles = lessonOf("bit")
+    .frames.map(({ figure }) => figure)
+    .flatMap((figure) =>
+      figure !== "movable" && figure.kind === "steps" ? [figure.steps.map(([title]) => title)] : [],
+    );
+  expect(titles).toContainEqual(["A", `${code}`, code.toString(2).padStart(8, "0")]);
 });
