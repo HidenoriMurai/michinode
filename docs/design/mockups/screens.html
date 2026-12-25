@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>michinode 画面見本</title>
+<!-- 見た目と触り心地を確かめるための見本。実装には使わない。記録は保存せず、外部との通信もしない。 -->
+<style>
+:root{color-scheme:light dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--bg:light-dark(#f2f3f7,#0c0d10);--card:light-dark(#ffffff,#1c1d22);--ink:light-dark(#16181d,#f3f4f6);--sub:light-dark(#5b606b,#a6abb6);--ctl:light-dark(#868c99,#71767f);--rule:light-dark(#e3e5ea,#30323a);--soft:light-dark(#e9ebf0,#2a2c33);--on:light-dark(#ffffff,#101114)}
+.c1{--fill:light-dark(#f47230,#e76624);--text:light-dark(#b54708,#f58a52);--tint:light-dark(#fdebe2,#452c22);--ig:#101114}
+.c2{--fill:light-dark(#00b894,#00a888);--text:light-dark(#007a62,#22c3a4);--tint:light-dark(#dbf5f0,#163936);--ig:#101114}
+.c3{--fill:light-dark(#257de0,#338ced);--text:light-dark(#1a66c2,#5ba6f5);--tint:light-dark(#e0edfb,#21334b)}
+.c4{--fill:light-dark(#ec4647,#eb6263);--text:light-dark(#c42f31,#f27e7f);--tint:light-dark(#fce5e5,#452b2f)}
+.c5{--fill:light-dark(#6a4ce2,#9887ef);--text:light-dark(#6243dc,#a99bf5);--tint:light-dark(#eae6fb,#35324b);--ig:light-dark(#fff,#101114)}
+.c6{--fill:light-dark(#008a17,#0aac23);--text:light-dark(#007a14,#3cc452);--tint:light-dark(#dbefdf,#183a22)}
+.c7{--fill:light-dark(#ee7fac,#e24d8b);--text:light-dark(#b8306f,#f07fb0);--tint:light-dark(#fdedf3,#442737);--ig:#101114}
+.c8{--fill:light-dark(#f2a600,#d28e05);--text:light-dark(#8a5f00,#e6a71f);--tint:light-dark(#fdf3db,#40341c);--ig:#101114}
+.c9{--fill:light-dark(#1ba7d4,#1fa3cc);--text:light-dark(#0b6a8c,#4cbbe0);--tint:light-dark(#def2f9,#183742);--ig:#101114}
+.c10{--fill:light-dark(#76a800,#76a213);--text:light-dark(#4f7000,#9cc63a);--tint:light-dark(#eef6da,#2c3a18);--ig:#101114}
+.c11{--fill:light-dark(#c03ad1,#c860d6);--text:light-dark(#9a1fab,#dc86e6);--tint:light-dark(#f8e6fa,#40284a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:light-dark(#d9dce3,#000);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:is(button,a,input):focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* 見本の操作（アプリの外） */
+.bench{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px 16px;font-size:14px;background:light-dark(#fff,#17181c)}
+.bench b{margin-right:auto}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;border-radius:999px;min-height:44px;padding:0 16px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--card);font-weight:700;box-shadow:0 0 0 1px var(--ctl)}
+
+/* アプリの枠 */
+.stagebox{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:16px}
+.app{container:app/inline-size;position:relative;width:390px;height:min(844px,calc(100dvh - 100px));min-height:560px;background:var(--bg);border-radius:32px;overflow:hidden;transition:none}
+.app[data-w=pc]{width:min(1180px,100%);border-radius:16px}
+.shell{height:100%;display:flex;flex-direction:column}
+.view,.lb{scrollbar-width:thin}.view{flex:1;overflow-y:auto;overscroll-behavior:contain;outline:none}
+@media(max-width:700px){.bench .w{display:none}body{height:100dvh}.bench{padding-block:4px}.stagebox{padding:0;min-height:0;align-items:stretch}.app,.app[data-w=pc]{width:100%;border-radius:0;height:auto;min-height:0}}
+
+.tabs{display:flex;background:var(--card);border-top:1px solid var(--rule);padding:6px 12px max(8px,env(safe-area-inset-bottom))}
+.tabs button{flex:1;border:0;background:none;display:grid;justify-items:center;gap:1px;min-height:52px;align-content:center;font-size:14px;color:var(--sub);border-radius:16px}
+.tabs button[aria-current=page]{color:var(--ink);font-weight:700;background:var(--soft)}
+
+/* 共通の部品 */
+.page{padding:22px 16px 32px;display:grid;gap:12px;align-content:start}
+.home{background:radial-gradient(90% 260px at 0 0,light-dark(#ffb48c,#6b3417),transparent),radial-gradient(90% 280px at 100% 0,light-dark(#c4b5ff,#3d3172),transparent),radial-gradient(70% 220px at 55% 0,light-dark(#ffb3d1,#6b2a48),transparent)}
+.big{font-size:34px;line-height:1.25;font-weight:800;margin:6px 0 8px}
+.card{background:var(--card);border-radius:20px;padding:18px;display:grid;gap:10px;text-align:start;border:0;width:100%;align-content:start}
+.lab{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--text)}
+.lab.n{color:var(--ink)}.lab .link{margin-block:-11px}.lab .go{margin-left:auto;color:var(--sub);font-weight:400}
+.ico{width:36px;height:36px;border-radius:11px;background:var(--fill);color:var(--ig,#fff);display:grid;place-items:center;flex:none}
+.sub{color:var(--sub);font-size:14px}.val{font-size:28px;font-weight:800;line-height:1.25}.val small{font-size:16px;font-weight:400;color:var(--sub)}
+.btn{min-height:52px;border-radius:999px;border:0;padding:0 24px;font-weight:700;background:var(--text,var(--ink));color:var(--on)}
+.btn.q{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ctl);font-weight:600;padding:0 18px;min-height:44px}
+.btn.n{background:var(--ink)}.btn:disabled{opacity:.4;cursor:default}
+.link{border:0;background:none;padding:0 4px;min-height:44px;min-width:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.rows{display:grid}.rows>*+*{border-top:1px solid var(--rule)}
+.row{display:flex;gap:12px;align-items:center;min-height:56px;padding:8px 0;border:0;background:none;text-align:start;width:100%}
+.row>span:nth-child(2){flex:1}.row .t{display:block;font-weight:600;line-height:1.45}
+.tag{font-size:14px;border-radius:999px;padding:1px 10px;background:var(--soft);white-space:nowrap}
+.bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--fill);border-radius:5px}
+
+/* 概要 */
+.cont{background:linear-gradient(160deg,var(--tint),var(--card) 75%);cursor:pointer}
+.cont h2{font-size:22px;line-height:1.4}
+.dots{display:flex;gap:5px}.dots i{height:6px;border-radius:3px;flex:1;background:light-dark(#0002,#fff3)}.dots i.on{background:var(--text)}
+.prog{display:grid;gap:4px 18px;grid-template-columns:1fr}
+.prog button{border:0;background:none;padding:6px 0;display:grid;grid-template-columns:36px 1fr auto;gap:2px 12px;align-items:center;text-align:start;min-height:52px}
+.prog .ico{grid-row:1/3}.prog .bar{grid-column:2/4}.prog b{font-size:15px;line-height:1.35}
+
+/* 言葉 */
+.find{width:100%;min-height:52px;border-radius:16px;border:1.5px solid var(--ctl);background:var(--card);padding:0 16px;font-size:17px}
+details summary{list-style:none;cursor:pointer;padding:12px 0;min-height:52px}details summary::-webkit-details-marker{display:none}
+details p{padding-bottom:4px}summary b{display:block}
+
+/* 学習 */
+.learn{height:100%;display:flex;flex-direction:column;background:linear-gradient(var(--tint),var(--bg) 380px)}
+.lh{padding:6px 12px 10px;display:grid;isolation:isolate}.lh .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.x{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;border-radius:50%}
+.lh .top>:first-child{justify-self:start}
+.bk{height:44px;border:0;background:none;display:flex;align-items:center;gap:2px;padding:0 10px 0 4px;font-size:17px;font-weight:600;color:var(--text)}
+.pick{height:44px;border:0;background:none;padding:0 8px;display:flex;align-items:center;gap:4px;font-size:17px;font-weight:700;white-space:nowrap}.pick svg{width:18px;height:18px;color:var(--sub)}
+.steps{display:flex;margin:0 2px -23px}.steps button{flex:1;height:44px;border:0;background:none;padding:6px 2px 0;display:grid;align-content:start}
+.steps i{display:block;height:5px;border-radius:3px;background:light-dark(#0002,#fff3)}.steps .on i{background:var(--text)}
+.lh h1{font-size:22px;font-weight:800;line-height:1.35;padding:0 4px;position:relative;z-index:1;pointer-events:none;text-wrap:balance}
+/* 話の一覧 */
+#pop{position:absolute;inset:0}#pop .dim{background:#0004}
+.pop{position:absolute;top:54px;left:12px;right:12px;margin:auto;max-width:400px;max-height:calc(100% - 78px);overflow-y:auto;scrollbar-width:thin;background:var(--card);border-radius:20px;padding:14px 8px 8px;box-shadow:0 12px 40px #0003,0 0 0 1px light-dark(#0000,#fff3);outline:none}
+.pop>.lab{padding:0 10px 8px}.pop button{width:100%;min-height:52px;border:0;background:none;border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:10px;text-align:start;line-height:1.4}
+.pop .no{flex:none;width:22px;text-align:center;font-weight:700;color:var(--sub)}.pop .t{flex:1}.pop button svg{width:20px;height:20px;color:var(--text)}
+.pop [aria-current]{background:var(--tint);font-weight:700}.pop [aria-current] .no{color:var(--text)}
+.lb{flex:1;overflow-y:auto;display:grid;align-content:start;gap:16px;padding:6px 16px 20px;outline:none}
+.fig{background:var(--card);border-radius:20px;padding:14px;display:grid;gap:10px;align-content:center;container:fig/inline-size}
+.txt{font-size:17px;line-height:1.8;max-width:34em}.txt b{color:var(--text)}
+.foot{background:var(--card);border-top:1px solid var(--rule);padding:2px 16px max(12px,env(safe-area-inset-bottom))}.nav{display:flex;gap:10px}
+.pg{display:flex;justify-content:center}.pg button{width:32px;height:32px;border:0;background:none;padding:0;display:grid;place-items:center}.pg i{width:8px;height:8px;border-radius:50%;background:light-dark(#0003,#fff4)}.pg [aria-current] i{background:var(--text)}
+.nav .btn.q{min-height:52px}.nav .main{flex:1}
+.try{display:flex;gap:10px;align-items:baseline;font-weight:600;line-height:1.5}.try span{flex:none;font-size:14px;font-weight:700;color:var(--text);background:var(--tint);border-radius:999px;padding:2px 10px}
+.res{background:var(--soft);border-radius:14px;padding:8px 12px;line-height:1.5;min-height:5.5em;display:grid;align-content:center}
+.ops{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ops .btn{min-height:46px;padding:0 16px}.ops .btn.line{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ctl)}
+.note{font-size:14px;color:var(--sub);line-height:1.5}
+
+/* 図：やり取り */
+.flow{display:grid;gap:10px;align-content:start}.duo .flow{gap:4px}.flow .who{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.flow .m{font-size:14px;line-height:1.3;border-radius:6px}.flow .m span{display:block;white-space:nowrap}.flow .m u{display:block;height:2px;margin-top:3px;background:var(--text);position:relative;text-decoration:none}
+.flow .m u::after{content:"";position:absolute;top:-4px;border:5px solid transparent}.flow .r u::after{right:-1px;border-left-color:var(--text);border-right:0}.flow .l u::after{left:-1px;border-right-color:var(--text);border-left:0}
+.flow .l{text-align:end}.flow.three .l{text-align:start}
+.flow .lost u,.flow .w u{background:repeating-linear-gradient(90deg,var(--ctl) 0 5px,transparent 5px 9px)}.flow .lost u::after{content:"×";border:0;top:-14px;right:-2px;font-size:20px;line-height:1.3;font-weight:800;color:var(--ink)}.flow .w u::after{display:none}
+.flow .lost,.flow .w{color:var(--sub)}.flow .off{opacity:.35}.flow .new{font-weight:700;color:var(--text)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;position:relative}.duo::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid var(--rule)}
+.duo h2{font-size:18px;line-height:1.3}.duo h2 small{font-size:14px;font-weight:500;color:var(--sub);margin-left:6px}
+.duo .flow{min-height:var(--rows);margin:4px 0 8px}
+.got{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--sub)}.got b{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--text);color:var(--on);font-size:15px}.got b.no{background:none;border:2px dashed var(--ctl);color:var(--sub)}
+.wide{width:100%}
+@keyframes in{from{opacity:0}}.play .m,.play .got,.play .env{animation:in .2s backwards;animation-delay:calc(var(--i)*90ms)}
+/* 図：封筒 */
+.env{border:2px solid var(--text);border-radius:14px;padding:8px 9px;background:var(--tint);display:grid;gap:8px;font-size:15px;line-height:1.35}
+.env>p{display:flex;gap:8px;align-items:baseline;font-weight:600}.env>p span{margin-left:auto;flex:none;font-size:14px;font-weight:700;color:var(--text)}
+.env.shut{border:2px dashed var(--ctl);background:var(--card);color:var(--sub)}.env.shut>p span{color:var(--sub)}
+.at{font-weight:700}
+
+/* 図：作業の日数 */
+.gt{display:grid;gap:0}.gt button{display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:center;min-height:44px;border:0;background:none;padding:0 6px;border-radius:12px;text-align:start}
+.gt button[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 2px var(--text)}
+.gt .tr{position:relative;height:30px;background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px var(--u))}
+.gt .tr i{position:absolute;top:2px;bottom:2px;border-radius:7px;background:var(--ctl);transition:left .2s,width .2s}
+.gt .tr i.cr{background:var(--text)}.gt .tr i.sl{background:none;border:2px dashed var(--ctl)}
+.tot{display:flex;align-items:baseline;gap:10px}.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--sub)}.key i{display:inline-block;width:22px;height:12px;border-radius:4px;margin-right:6px;background:var(--text)}.key i.g{background:var(--ctl)}.key i.d{background:none;border:2px dashed var(--ctl)}
+
+/* 見る図 */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cols>div{background:var(--tint);border-radius:16px;padding:16px;text-align:center}.cols b{font-size:18px;color:var(--text);display:block}.cols>div{padding:14px 10px;overflow-wrap:anywhere;line-height:1.5}
+.brs{display:grid;gap:14px}.brs .bar{height:26px;border-radius:8px}.brs .bar i{border-radius:8px}.brs p{display:flex;justify-content:space-between;margin-bottom:4px}
+table{border-collapse:collapse;width:100%}td,th{padding:10px 6px;border-bottom:1px solid var(--rule);text-align:start;font-size:15px}th{color:var(--sub);font-weight:600;font-size:14px}tr.hi td{font-weight:800;color:var(--text);background:var(--tint)}
+
+/* まとめ */
+.one{font-size:22px;font-weight:800;line-height:1.6;text-wrap:balance}
+dt{font-weight:700}dd{color:var(--sub)}.terms>div{padding:10px 0}.terms>div+div{border-top:1px solid var(--rule)}
+.dim{position:absolute;inset:0;background:#0007;border:0;width:100%;border-radius:0}
+.toast{position:absolute;left:16px;right:16px;bottom:92px;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 16px;margin:auto;max-width:440px}
+
+@container app (min-width:800px){
+ .shell.tab{flex-direction:row-reverse}
+ .tabs{flex-direction:column;width:200px;border-top:0;border-right:1px solid var(--rule);padding:20px 12px;gap:6px}
+ .tabs button{flex:none;display:flex;gap:12px;justify-content:start;align-items:center;padding:0 16px;font-size:16px}
+ .page{padding:32px 32px 48px}.home,.two{grid-template-columns:1fr 1fr}.home>.big,.two>.big,.home>.cont,.two>.full{grid-column:1/-1}
+ .prog{grid-template-columns:1fr}
+ .lb{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;padding:12px 32px 24px;align-content:center;align-items:center}
+ .lh{padding:10px 24px 12px}.lh h1{font-size:26px}.steps{margin-bottom:-20px}
+ .foot{padding:10px 32px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}.pg{grid-column:2}.nav{justify-content:flex-end}.nav .main{flex:0 0 240px}
+ .sum{max-width:760px;margin:auto}
+}
+@media(prefers-reduced-motion:reduce){*,.gt .tr i{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bench"><b>michinode 画面見本</b>
+  <span class="w">幅 <span class="seg" data-set="w"><button data-v="sp" aria-pressed="true">スマホ</button><button data-v="pc" aria-pressed="false">PC</button></span></span>
+  <span>表示 <span class="seg" data-set="theme"><button data-v="" aria-pressed="true">端末</button><button data-v="light" aria-pressed="false">明</button><button data-v="dark" aria-pressed="false">暗</button></span></span>
+</div>
+<div class="stagebox"><div class="app" id="app" data-w="sp"></div></div>
+<script>
+const LESSONS=[["bit",1,"なぜ0と1だけで動くのか",5,1,"切り替える"],
+["hex",1,"16進数は、人間のための略記",6,1,"切り替える"],
+["neg",1,"マイナスの数は、どう書くのか",5,1,"1歩ずつ進める"],
+["float",1,"小数には、書ききれない端数がある",5,1,"1歩ずつ進める"],
+["logic",1,"スイッチを組み合わせると、判断ができる",5,1,"切り替える"],
+["gate",1,"部品をつなぐと、足し算ができる",5,1,"切り替える"],
+["cpu",1,"CPUは、1行ずつ読んで動くだけ",6,1,"1歩ずつ進める"],
+["mem",1,"机の上、本棚、倉庫",6,1,"つまみで変える"],
+["io",1,"本体と道具を、つなぐ",5,1,"切り替える"],
+["os",1,"OSは、現場の段取り係",5,1,"1歩ずつ進める"],
+["vm",1,"メモリが足りなくても動くのはなぜか",5,1,"1歩ずつ進める"],
+["file",1,"今いる場所から、たどる",5,1,"1歩ずつ進める"],
+["var",2,"「←」は、等しいではなく「入れる」",4,1,"1歩ずつ進める"],
+["loop",2,"くり返しは「いつ終わるか」を見る",5,1,"1歩ずつ進める"],
+["stack",2,"積む置き方と、並ぶ置き方",4,1,"切り替える"],
+["list",2,"番号のロッカーと、手をつないだ列",5,1,"1歩ずつ進める"],
+["search",2,"半分ずつ捨てる探し方",5,1,"1歩ずつ進める"],
+["tree",2,"枝分かれで探す",5,1,"1歩ずつ進める"],
+["graph",2,"乗換案内は、近い駅から広げる",5,1,"1歩ずつ進める"],
+["bigo",2,"データが10倍になったら、どうなるか",5,1,"つまみで変える"],
+["sort",2,"並べ替えは、比べて入れ替えるだけ",4,1,"1歩ずつ進める"],
+["rec",2,"自分を呼び出す関数",4,1,"1歩ずつ進める"],
+["str",2,"文章の中から、言葉を探す",5,1,"1歩ずつ進める"],
+["compile",2,"書いた文が、動く形になるまで",5,1,"1歩ずつ進める"],
+["ip",3,"住所と、名前の案内所",5,1,"わざと壊す"],
+["layer",3,"なぜ層に分けるのか",5,1,"切り替える"],
+["tcp",3,"念を押すTCP、投げ続けるUDP",5,1,"わざと壊す"],
+["subnet",3,"住所を「町名」と「番地」に分ける",5,1,"つまみで変える"],
+["mac",3,"番号が2種類あるのはなぜか",5,1,"1歩ずつ進める"],
+["parity",3,"途中で化けた1文字に、気づく",5,1,"書き換える"],
+["speed",3,"届くまで、何秒かかるか",5,1,"つまみで変える"],
+["wifi",3,"電波の道は、ゆずり合って使う",5,1,"対策を比べる"],
+["port",3,"1つの住所に、いくつもの窓口",5,1,"1歩ずつ進める"],
+["http",3,"Webは、物忘れがひどい",5,1,"切り替える"],
+["ping",3,"つながらないとき、どこで止まったか",5,1,"1歩ずつ進める"],
+["table",4,"表で管理する、ということ",5,1,"書き換える"],
+["er",4,"何を表にするか、先に絵で考える",5,1,"切り替える"],
+["norm",4,"同じことを2か所に書かない",5,1,"書き換える"],
+["sql",4,"「探し方」ではなく「ほしいもの」を言う",5,1,"1歩ずつ進める"],
+["tx",4,"全部やるか、全くやらないか",5,1,"対策を比べる"],
+["recov",4,"壊れても戻せる、日記のしくみ",5,2,"1歩ずつ進める"],
+["dwh",4,"売る用と、調べる用を分ける",5,1,"切り替える"],
+["media",4,"写真と音を、数字にする",5,1,"つまみで変える"],
+["stats",4,"平均だけ見ると、だまされる",5,1,"つまみで変える"],
+["prob",4,"当たりと出ても、本物は少ない",5,1,"つまみで変える"],
+["ml",4,"例をたくさん見せて、覚えさせる",5,1,"つまみで変える"],
+["llm",4,"次に来そうな言葉を、選び続ける",5,1,"1歩ずつ進める"],
+["avail",5,"2台あれば安心、は本当か",6,1,"つまみで変える"],
+["safe",5,"壊れるなら、安全なほうへ",5,1,"切り替える"],
+["raid",5,"ディスクを束ねて、壊れても平気にする",5,1,"わざと壊す"],
+["tier",5,"店先、調理場、倉庫に分ける",5,1,"切り替える"],
+["cloud",5,"借りるのは、どこまで？",6,1,"切り替える"],
+["queue",5,"混んでくると、急に待たされる",5,1,"つまみで変える"],
+["sensor",5,"エアコンは、測って直す",5,1,"1歩ずつ進める"],
+["itil",5,"火を消す人と、火元を探す人",6,1,"1歩ずつ進める"],
+["ver",5,"どの版が、動いているのか",5,1,"わざと壊す"],
+["move",5,"古い店から、新しい店へ引っ越す",5,1,"切り替える"],
+["cia",6,"何を守れば「安全」なのか",5,1,"切り替える"],
+["sym",6,"同じ鍵と、ペアの鍵",5,1,"切り替える"],
+["mode",6,"同じ模様が、透けて見える",5,3,"切り替える"],
+["hash",6,"データの指紋を取る",6,1,"書き換える"],
+["sign",6,"本人が書いたと、どう示すか",6,1,"書き換える"],
+["cert",6,"その公開鍵、本当に本人のもの？",5,1,"切り替える"],
+["key",6,"古い鍵を、いつまで使うか",5,3,"わざと壊す"],
+["tls",6,"HTTPSで、最初に起きていること",6,3,"1歩ずつ進める"],
+["pw",6,"パスワードを、そのまま保存しない",5,1,"対策を比べる"],
+["auth",6,"「誰か」と「してよいこと」は別の話",6,1,"対策を比べる"],
+["oauth",6,"「○○でログイン」の裏側",6,3,"1歩ずつ進める"],
+["passkey",6,"パスワードがなくなる理由",5,3,"切り替える"],
+["recon",7,"入る前の、下見",5,1,"1歩ずつ進める"],
+["sqli",7,"入力欄に、命令を書かれる",6,3,"書き換える"],
+["xss",7,"他人の画面で、命令を動かす",6,3,"対策を比べる"],
+["csrf",7,"知らないうちに、押させられる",6,3,"対策を比べる"],
+["sess",7,"札を取られると、なりすまされる",5,3,"対策を比べる"],
+["ssrf",7,"サーバに、おつかいをさせる",6,3,"対策を比べる"],
+["bof",7,"箱からあふれて、隣を書き換える",5,3,"つまみで変える"],
+["dnsp",7,"案内所に、うそを覚えさせる",5,3,"対策を比べる"],
+["ddos",7,"他人の名前で、大量に注文する",6,3,"つまみで変える"],
+["mail",7,"差出人は、簡単に偽れる",6,3,"切り替える"],
+["mal",7,"侵入から被害まで、何が起きるか",6,3,"切り替える"],
+["aiatk",7,"AIに、こっそり指示を読ませる",5,3,"対策を比べる"],
+["fw",8,"守る機械は、見ている場所が違う",6,3,"切り替える"],
+["virus",8,"ウイルスにも、種類がある",5,1,"切り替える"],
+["inc",8,"感染したかも、と思ったら",6,3,"対策を比べる"],
+["report",8,"困ったとき、だれに知らせるか",5,3,"切り替える"],
+["zt",8,"「社内だから安全」をやめる",5,3,"切り替える"],
+["vpn",8,"公道の中に、専用の通路を作る",5,3,"切り替える"],
+["risk",8,"全部は守れないから、順番を決める",5,1,"つまみで変える"],
+["test",8,"攻撃される前に、自分で弱点を探す",5,3,"切り替える"],
+["rule",8,"止まってから決めない",5,1,"つまみで変える"],
+["insider",8,"辞めた人の鍵が、まだ使える",5,1,"対策を比べる"],
+["supply",8,"守りの弱い取引先から、入られる",5,3,"切り替える"],
+["read",8,"支援士の長い問題文は、こう読む",6,3,"1歩ずつ進める"],
+["dev",9,"作る順番と、確かめる順番",6,1,"つまみで変える"],
+["draw",9,"作る前に、絵で話し合う",5,1,"切り替える"],
+["state",9,"自動販売機は、今の状態を覚えている",5,1,"1歩ずつ進める"],
+["mod",9,"部品は、ゆるくつなぐ",5,1,"書き換える"],
+["ui",9,"使いにくいのは、使う人のせいではない",5,1,"対策を比べる"],
+["quality",9,"よい出来を、図で確かめる",5,1,"切り替える"],
+["agile",9,"小さく作って、見せて、直す",5,1,"つまみで変える"],
+["api",9,"作らずに、借りて使う",5,1,"切り替える"],
+["scope",9,"増える頼みごとを、どう受けるか",5,1,"対策を比べる"],
+["cp",9,"一番長い道が、全体の日数を決める",4,1,"切り替える"],
+["people",9,"人を増やすと、話す相手も増える",5,1,"つまみで変える"],
+["evm",9,"お金で、遅れを測る",5,2,"切り替える"],
+["bep",10,"何個売れたら、もうけが出るか",6,1,"つまみで変える"],
+["books",10,"もうかっているのに、お金がない",5,1,"1歩ずつ進める"],
+["stock",10,"在庫は、多くても少なくても困る",5,1,"つまみで変える"],
+["strat",10,"自分の立ち位置を知る道具",5,1,"切り替える"],
+["market",10,"だれに、どう届けるか",5,1,"切り替える"],
+["tech",10,"よい技術でも、売れるとは限らない",5,1,"1歩ずつ進める"],
+["org",10,"だれに報告する会社か",5,1,"切り替える"],
+["bpr",10,"仕事のやり方から、見直す",5,1,"対策を比べる"],
+["plan",10,"何を作るか決めてから、頼む",5,1,"1歩ずつ進める"],
+["biz",10,"店の裏側は、1つにつながっている",5,1,"1歩ずつ進める"],
+["law",11,"契約と権利は「誰が」で見る",6,1,"切り替える"],
+["rights",11,"まねしてよいもの、いけないもの",5,1,"切り替える"],
+["privacy",11,"集めた名簿は、好きに使えない",5,1,"切り替える"],
+["crime",11,"入るだけでも、罪になる",5,1,"切り替える"],
+["ethics",11,"見たいものだけ、見えてしまう",5,1,"1歩ずつ進める"],
+["audit",11,"作った人が、自分で合格を出さない",5,1,"切り替える"],
+["std",11,"みんなで同じ決まりを使う",5,1,"切り替える"]];
+const WORDS=[["IPアドレス","ネットワークの中での住所。","ip"],
+["ドメイン名","人が覚えやすいように付けた名前。","ip"],
+["DNS","名前と住所を結び付ける仕組み。","ip"],
+["プライベートIPアドレス","家や会社の中だけで使う住所。192.168.… など。","ip"],
+["DHCP","つないだ機器に、住所を自動で割り当てる仕組み。","ip"],
+["プロトコル","通信の決まりごと。話し方の約束。","layer"],
+["OSI参照モデル","通信の役割を7つの層に分けた考え方。","layer"],
+["カプセル化","上の層のデータを、下の層の封筒に入れること。","layer"],
+["ヘッダ","封筒の表書き。宛先などの情報。","layer"],
+["TCP","届いたかを確かめながら送る。","tcp"],
+["UDP","確かめずに送る。軽くて速い。","tcp"],
+["3ウェイハンドシェイク","TCPで接続を始めるときの、3回のあいさつ。","tcp"],
+["再送制御","返事がないときに、もう一度送る仕組み。","tcp"],
+["サブネットマスク","住所のどこまでが町名（ネットワーク部）かを示すもの。","subnet"],
+["ネットワーク部・ホスト部","町名にあたる部分と、番地にあたる部分。","subnet"],
+["ブロードキャストアドレス","町の全員宛ての住所。番地が全部1。","subnet"],
+["デフォルトゲートウェイ","町の外へ出るときに頼むルータ。","subnet"],
+["CIDR","「/24」のように、区切りを自由に決める書き方。","subnet"],
+["MACアドレス","機器のネットワーク部品に付いた固有の番号。","mac"],
+["ARP","IPアドレスからMACアドレスを調べる呼びかけ。","mac"],
+["スイッチ（L2スイッチ）","MACアドレスを見て、同じ町の中で転送する機器。","mac"],
+["ルータ","IPアドレスを見て、別の町へ転送する機器。","mac"],
+["VLAN","1台のスイッチの中に、論理的に別の町を作る仕組み。","mac"],
+["ポート番号","同じ住所の中で、どのサービス宛てかを示す番号。","port"],
+["ウェルノウンポート","443や80など、用途が決まっている番号。","port"],
+["NAPT（IPマスカレード）","1つの外用の住所を、ポート番号で見分けて共有する仕組み。","port"],
+["NAT","内側の住所と外側の住所を、付け替える仕組み。","port"],
+["HTTP","Webのやり取りの決まり。頼んで、返す。","http"],
+["Cookie","サーバが渡した情報を、ブラウザがしまっておく仕組み。","http"],
+["セッションID","ログイン中の人を見分ける札の番号。","http"],
+["ステートレス","前のやり取りを覚えていない性質。","http"],
+["クリティカルパス","最初から最後までで、最も日数がかかる道。余裕がない。","cp"],
+["アローダイアグラム","作業の順番と日数を、矢印で表した図。","cp"],
+["WBS","作業を細かく分けて、階層にした一覧。","cp"],
+["ガントチャート","作業の予定と実績を、横棒で表した図。","cp"],
+["クラッシング","人やお金を足して、期間を縮めること。","cp"],
+["ファストトラッキング","順番に行う予定の作業を、重ねて縮めること。","cp"]];
+const ONE={"port":"ポート番号は窓口。NAPTは、窓口番号を手がかりに1つの住所をみんなで使う仕組み。","mac":"MACアドレスは「次に渡す相手」、IPアドレスは「最後に届ける住所」。","subnet":"「/24」は、左から24ビットまでが町名という印。残りが番地で、2つは予約席。","ip":"IPアドレスは住所、ドメイン名は呼び名、DNSは呼び名から住所を調べる案内所。","layer":"役割ごとに封筒を重ねる。機器の違いは、どの封筒まで見るかの違い。","tcp":"TCPは書留、UDPは投げ込みチラシ。大事なのが確実さか速さかで使い分ける。","cp":"並行して進む仕事は、一番長い道で終わりが決まる。急ぐなら、その道だけを縮める。","rec":"少し小さい自分に任せて、返ってきた答えに一手間加える。止まる条件が命。","sort":"素直なやり方は O(n²)。分けてから片づけると O(n log n) で速い。"};
+
+const CH=['','コンピュータの正体','手順を考える','つながる仕組み','データをしまう、活かす','止めない、動かし続ける','守る仕組み','攻撃はどう起きるか','見つけて、動く','作る、進める','会社を動かす','決まりを守る'];
+const svg=p=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const CI=['','<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>','<path d="M4 20h5v-5h5v-5h5V4"/>','<circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.300 11l9.400-4M7.300 13l9.400 4"/>','<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 10v9"/>','<path d="M4 18a8 8 0 1 1 16 0M12 18l4-6"/>','<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>','<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>','<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/>','<path d="M6 21V4M6 5h11l-2.500 4L17 13H6"/>','<path d="M5 20V5h9v15M14 10h5v10M3 20h18M8 9h3M8 13h3"/>','<path d="M12 4v16M8 20h8M5 7h14M5 7l-2.500 6h5zM19 7l-2.500 6h5z"/>'].map(svg);
+const UI={home:svg('<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="14" width="7" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/>'),toc:svg('<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>'),words:svg('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>'),x:svg('<path d="M6 6l12 12M18 6L6 18"/>'),back:svg('<path d="M15 5l-7 7 7 7"/>'),ok:svg('<path d="M5 13l4 4L19 7"/>'),down:svg('<path d="M6 9l6 6 6-6"/>')};
+const $=(s,r=document)=>r.querySelector(s),app=$('#app'),by=id=>LESSONS.find(l=>l[0]===id),inCh=c=>LESSONS.filter(l=>l[1]===c);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),key=s=>esc(s).replace(/【(.+?)】/g,'<b>$1</b>');
+
+/* 見本の記録 */
+const S={view:'home',from:'home',id:'ip',k:0,read:new Set(LESSONS.filter(l=>l[1]<3).map(l=>l[0])),moya:['rec','vm'],recent:['rec','sort'],pos:{},find:''};
+
+/* 図の部品：やり取り。[だれから, だれへ, 言葉, 種類(lost:途中でなくなる w:返事が来ない new:変わった所 off:うすく)] */
+const flow=(who,ms)=>{const n=who.length-1;return`<div class="flow ${n>1?'three':''}"><p class="who">${who.map(w=>`<span>${w}</span>`).join('')}</p>${ms.map(([a,b,t,c=''],i)=>{const L=Math.min(a,b)/n*100,D=Math.abs(b-a)/n*100;return`<div class="m ${b>a?'r':'l'} ${c}" style="--i:${i};margin-left:${L}%;width:${D*(c.includes('lost')?.62:1)}%"><span>${t}</span><u></u></div>`;}).join('')}</div>`;};
+
+/* 動かす図の共通の形：ボタンを1回押すと変化が起き、同じボタンで最初に戻る */
+function one(el,o){
+  let on=false;
+  el.innerHTML=`<p class="try"><span>試すこと</span>${o.go}</p><div class="stage"></div><p class="res" aria-live="polite"></p><div class="ops"><button class="btn wide"></button></div>${o.note?`<p class="note">${o.note}</p>`:''}`;
+  const b=$('.btn',el),g=$('.stage',el);
+  const paint=()=>{g.className='stage'+(on?' play':'');g.innerHTML=o.draw(on);$('.res',el).textContent=o.res[+on];b.textContent=on?'最初に戻す':o.btn;b.classList.toggle('line',on);};
+  b.onclick=()=>{on=!on;paint();};paint();
+}
+
+/* 3章1話：DNSを止める */
+const ASK=[[0,1,'shop.example.jp の住所は？'],[1,0,'203.0.113.10 です'],[0,2,'ページをください'],[2,0,'どうぞ']],TRIO=['ブラウザ','DNS','店のサーバ'];
+const figDns=el=>one(el,{go:'はじめて行く店のページを開くところです。DNSが止まると、どうなるかを見てください',btn:'DNSを止める',
+  draw:on=>`<div style="min-height:164px">${on?flow(['ブラウザ','DNS（停止中）','店のサーバ'],[[0,1,'shop.example.jp の住所は？'],[1,0,'返事が来ない','w'],[0,2,'住所が分からず、話しかけられない','lost']]):flow(TRIO,ASK)}</div>`,
+  res:['DNSが住所を教えたので、店のページが開きました。','住所が分からないので、店のページを開けません。店のサーバは動いたままです。']});
+
+/* 3章2話：封筒をどこまで開けるか */
+const ENV=['イーサネットの封筒（次の機器）','IPの封筒（最終の住所）','TCPの封筒（窓口の番号）','HTTP「商品をください」'];
+const nest=(tag,shut=9)=>ENV.reduceRight((h,t,i)=>`<div class="env ${i>=shut?'shut':''}" style="--i:${i}"><p>${t}${tag?`<span>${tag[i]}</span>`:''}</p>${h}</div>`,'');
+const figEnv=el=>one(el,{go:'封筒は、途中の中継役「ルータ」に着いたところです。先へ回して、開ける深さの違いを見てください',btn:'受け取る側へ回す',
+  draw:on=>`<p class="at">いまの場所：${on?'受け取る側':'途中のルータ'}</p>${on?nest(['開ける','開ける','開ける','読む']):nest(['開ける','宛先を見る','見ない','見ない'],2)}`,
+  res:['ルータは、IPの封筒の宛先を見るだけです。それより中は見ずに、次へ回します。','受け取る側は、外側から順に全部開けて、中身を読みます。']});
+
+/* 3章3話：2番の荷物が途中でなくなる */
+const PAIR=['送る側','受け取る側'];
+const figLoss=el=>{const got=(a,i)=>`<p class="got" style="--i:${i}">届いた${[1,2,3].map(n=>`<b class="${a.includes(n)?'':'no'}">${a.includes(n)?n:'<span aria-label="'+n+'番は届いていない">－</span>'}</b>`).join('')}</p>`;
+  one(el,{go:'2番の荷物が途中でなくなると、どうなるかを見比べてください',btn:'2番を途中でなくす',
+  draw:on=>`<div class="duo" style="--rows:240px"><div><h2>TCP</h2>${flow(PAIR,on?[[0,1,'1番'],[1,0,'届いた'],[0,1,'2番','lost'],[1,0,'返事が来ない','w'],[0,1,'2番をもう一度','new'],[1,0,'届いた'],[0,1,'3番'],[1,0,'届いた']]:[[0,1,'1番'],[1,0,'届いた'],[0,1,'2番'],[1,0,'届いた'],[0,1,'3番'],[1,0,'届いた']])}${got([1,2,3],8)}</div><div><h2>UDP</h2>${flow(PAIR,on?[[0,1,'1番'],[0,1,'2番','lost'],[0,1,'3番']]:[[0,1,'1番'],[0,1,'2番'],[0,1,'3番']])}${got(on?[1,3]:[1,2,3],8)}</div></div>`,
+  res:['どちらも3つ届きました。違いは、TCPだけが返事を待つことです。','TCPは返事が来ないので、2番を送り直しました。UDPは返事を待たないので、2番が欠けたまま先へ進みました。'],
+  note:'分かりやすくするため、TCPは1つずつ送る形にしています。実際は、いくつかをまとめて送ります。'});};
+
+/* 5章6話：作業を1日遅らせる */
+function figPath(el){
+  const O={A:3,B:5,C:2,D:4,E:1};let s=null;
+  const calc=v=>{const x=v.B,y=v.C+v.D,m=Math.max(x,y);return{total:v.A+m+v.E,at:{A:0,B:v.A,C:v.A,D:v.A+v.C,E:v.A+m},cr:{A:1,E:1,B:x>=y,C:y>=x,D:y>=x},slack:{B:y-x}};};
+  el.innerHTML=`<p class="try"><span>試すこと</span>作業を1つ押すと、1日遅れます。全体も遅れるかを見てください</p>
+  <div><p class="tot"><span class="sub">全体の日数</span><b class="val" data-total></b></p><div class="gt">${Object.keys(O).map(k=>`<button data-k="${k}"><span><b>${k}</b> <span data-d></span></span><span class="tr"><i class="sl"></i><i class="b"></i></span></button>`).join('')}</div>
+  <p class="key"><span><i></i>一番長い道</span><span><i class="g"></i>ほかの道</span><span><i class="d"></i>余裕</span></p></div>
+  <p class="res" aria-live="polite"></p><div class="ops"><button class="btn line wide" data-reset>最初に戻す</button></div>`;
+  const paint=()=>{const v={...O};if(s)v[s]++;const c=calc(v),max=12;$('[data-total]',el).textContent=c.total+'日';
+    for(const b of el.querySelectorAll('.gt button')){const k=b.dataset.k,bar=$('.b',b),sl=$('.sl',b),p=Math.max(0,c.slack[k]||0);b.setAttribute('aria-pressed',k===s);b.setAttribute('aria-label',`作業${k}を1日遅らせる。${O[k]}日、${c.cr[k]?'一番長い道':'ほかの道'}`);$('[data-d]',b).textContent=O[k]+'日'+(k===s?'+1':'');b.style.setProperty('--u',100/max+'%');bar.style.left=c.at[k]/max*100+'%';bar.style.width=v[k]/max*100+'%';bar.className='b'+(c.cr[k]?' cr':'');sl.style.left=(c.at[k]+v[k])/max*100+'%';sl.style.width=p/max*100+'%';sl.hidden=!p;}
+    $('.res',el).textContent=!s?'Aの後、BとC→Dが同時に進み、両方が終わるとEに進みます。':c.total===10?`${s}が1日遅れても、全体は10日のままです。1日の余裕を使い切りました。`:`${s}が1日遅れたので、全体も10日から11日になりました。`;};
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;s='reset'in b.dataset||s===b.dataset.k?null:b.dataset.k;paint();};
+  paint();
+}
+
+/* 見る図 */
+const SEQ=[[0,1,'つなぎたい（SYN）'],[1,0,'いいですよ、こちらも（SYN/ACK）'],[0,1,'了解（ACK）'],[0,1,'1番'],[1,0,'届いた'],[0,1,'2番','lost'],[1,0,'返事が来ない','w'],[0,1,'2番をもう一度']];
+const seq=(a,b)=>flow(PAIR,SEQ.map(([f,t,m,c=''],i)=>[f,t,m,i>=a&&i<b?c:c+' off']));
+const cols=a=>`<div class="cols">${a.map(([h,t])=>`<div><b>${h}</b>${t}</div>`).join('')}</div>`;
+const tab=(h,r)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join('')}</tr>`).join('')}</table>`;
+const PATHS='<p class="sub">A3日 → B5日 と、A3日 → C2日 → D4日。両方が終わったら E1日</p><table><tr><th>道</th><th>足し算</th><th>合計</th></tr><tr><td>A→B→E</td><td>3+5+1</td><td>9日</td></tr><tr class="hi"><td>A→C→D→E</td><td>3+2+4+1</td><td>10日（一番長い）</td></tr></table>';
+const BODY={
+ip:{f:'ネットワーク',c:[['お客さんが店のページを見るには、店のサーバの【住所】が要ります。ネットワークの住所が【IPアドレス】です。',cols([['お客さん','店のページを見たい'],['店のサーバ','住所は 203.0.113.10']])],['でも、こんな数字は覚えられません。そこで shop.example.jp のような名前を使います。これが【ドメイン名】です。',cols([['人が使う名前','shop.example.jp'],['機械が使う住所','203.0.113.10']])],['名前から住所を調べてくれる案内所が【DNS】です。はじめて行くサイトなら、ブラウザはページを開く前に、ここで住所を聞いています。',flow(TRIO,ASK)],['住所が分かって、はじめて店のサーバに話しかけられます。DNSが止まると、店が元気でも、お客さんはたどり着けません。',figDns],['家や会社の中では、192.168.… のような【内輪だけの住所】を使います。外に出るときだけ、外用の住所に付け替えます。',cols([['内側の住所','192.168.0.5 など。家の中だけで通じる'],['外側の住所','世界で1つ。インターネットで通じる']])]]},
+layer:{f:'ネットワーク',c:[['手紙を書くとき、あなたは中身だけを考えます。どのトラックで運ぶかは、配達の人の仕事。【役割を分けている】から、お互いに気にせず済みます。',tab(['だれ','すること'],[['書く人','中身だけを考える'],['郵便局','宛先だけを見る'],['配達の人','次の拠点へ運ぶ']])],['ネットワークも、役割ごとの【層】に分かれています。上の層は中身、下の層は運び方の担当です。',tab(['層','担当'],[['アプリケーション層','何を話すか（HTTPなど）'],['トランスポート層','確実に届けるか、速さを取るか（TCP・UDP）'],['インターネット層','どの住所へ送るか（IP）'],['ネットワークインタフェース層','隣の機器へどう渡すか（イーサネットなど）']])],['送るときは、上の層から順に【封筒に入れて】いきます。HTTPの中身をTCPの封筒に、それをIPの封筒に、さらにイーサネットの封筒に入れます。',nest()],['受け取った側は、外側から順に封筒を開けます。途中のルータは、【IPの封筒の宛先】だけを見て次へ回します。中身は見ません。',figEnv],['試験に出る【OSI参照モデル】は、これを7段に細かく分けたもの。機器の違いは「何層まで見るか」です。スイッチは第2層、ルータは第3層です。',tab(['層','例','見る機器'],[['7 アプリケーション','HTTP・DNS',''],['6 プレゼンテーション','文字コード',''],['5 セッション','会話の始まりと終わり',''],['4 トランスポート','TCP・UDP',''],['3 ネットワーク','IP','ルータ'],['2 データリンク','イーサネット','スイッチ'],['1 物理','電気や光の信号','リピータハブ']])]]},
+tcp:{f:'ネットワーク',c:[['ネットワークでは、途中で荷物がなくなることがあります。そこで【TCP】は、荷物に番号を付けて「届きました」の返事を待ちます。',seq(3,5)],['話し始める前には、あいさつを3回します。「つなぎたい」「いいですよ、こちらも」「了解」。これが【3ウェイハンドシェイク】です。',seq(0,3)],['荷物を送り、返事を待ちます。返事が来なければ、もう一度送ります。だから【確実】ですが、その分だけ手間がかかります。',seq(3,8)],['【UDP】は、返事を待たずにどんどん送ります。電話で一瞬音が途切れても、さっきの音が後から届いたら困りますよね。【遅れないこと】が大事な場面で使います。',flow(PAIR,[[0,1,'1番'],[0,1,'2番'],[0,1,'3番']])+'<p class="note" style="margin-top:12px">受け取る側からの返事はありません。</p>'],['どちらが優れているか、ではありません。Webやメールのように「1文字も欠けては困る」ならTCP、通話や生中継のように「遅れては困る」ならUDPを選びます。',figLoss]]},
+cp:{f:'プロジェクトマネジメント',c:[['ご飯を炊くのに50分、カレーを煮るのに30分。同時に進めれば、全部で80分ではなく【50分】です。長いほうで決まります。','<div class="brs"><div><p><span>ご飯を炊く</span><b>50分</b></p><div class="bar"><i style="width:100%"></i></div></div><div><p><span>カレーを煮る</span><b>30分</b></p><div class="bar"><i style="width:60%"></i></div></div></div>'],['仕事も同じです。最初から最後までの道を全部書き出し、日数を足して、【一番長い道】を見つけます。これが【クリティカルパス】です。',PATHS],['この道の作業が1日遅れると、全体も1日遅れます。もう一方の道のBには、1日だけ【余裕】があります。',figPath],['だから急ぐために人を足すなら、【一番長い道の作業】に足します。余裕のある作業を急いでも、全体は1日も縮みません。',PATHS]]}};
+
+/* 試験日程（2026年12月25日にIPAの公式ページで確認） */
+const CHECKED='2026年12月25日',AP_END='2027-03-15';
+const EXAM=[
+ {n:'基本情報技術者試験',s:'いつでも受けられます',e:[['申込の再開','2027-01-15',null,''],['試験の再開','2027-01-19',null,'2026年12月28日から休止'],['新制度',null,null,'2027年4月の試験から']]},
+ {n:'情報処理安全確保支援士試験',s:'2026年度の後期',e:[['申込','2027-02-03','2027-02-27'],['科目A-1・A-2','2027-02-20','2027-03-02'],['科目B','2027-03-16','2027-03-28'],['新制度の試験',null,null,'未発表。2027年秋以降']]},
+ {n:'応用情報技術者試験',s:'2026年度の後期が最後です',end:AP_END,e:[['申込','2027-01-27','2027-02-16'],['科目A','2027-02-06','2027-02-19'],['科目B','2027-03-03','2027-03-15']]}];
+const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()),days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5),jd=s=>{const[y,m,d]=s.split('-').map(Number);return`${y}年${m}月${d}日`;};
+function when([n,a,b]){if(!a)return'';const t=today(),ap=n==='申込';if(!b)return t<a?`${jd(a)}（予定）`:'再開済み';if(t<a)return`${ap?'申込開始':'試験開始'}まで あと${days(t,a)}日`;if(t>b)return'終了';return ap?(t===b?'申込は 今日まで':`申込は あと${days(t,b)}日`):'実施期間中';}
+const exams=()=>EXAM.filter(x=>!x.end||today()<=x.end);
+
+/* 画面 */
+const ico=c=>`<span class="ico c${c}">${CI[c]}</span>`,dots=(n,k)=>`<div class="dots" role="img" aria-label="${n}話のうち${k+1}話">${Array.from({length:n},(_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('')}</div>`;
+const lrow=l=>{const p=S.pos[l[0]];return`<button class="row c${l[1]}" data-open="${l[0]}"><span class="ico">${S.read.has(l[0])?UI.ok:CI[l[1]]}</span><span><span class="t">${esc(l[2])}</span><span class="sub">${S.read.has(l[0])?'読んだ':p?`${p+1}コマ目まで`:`${l[3]}コマ`}・${l[5]}${l[4]===3?'・<b>支援士の重点</b>':''}</span></span></button>`;};
+const cnt=c=>inCh(c).filter(l=>S.read.has(l[0])).length;
+const nextOf=id=>LESSONS[LESSONS.findIndex(l=>l[0]===id)+1];
+const V={
+home(){const l=(S.fin&&nextOf(S.id))||by(S.id),ex=EXAM[1],e0=ex.e.find(e=>e[1]&&today()<=(e[2]||e[1]));
+ return`<div class="page home"><h1 class="big">概要</h1>
+ <button class="card cont c${l[1]}" data-open="${l[0]}"><span class="lab">${ico(l[1])}${l[1]}章　${CH[l[1]]}</span><h2>${esc(l[2])}</h2>${dots(inCh(l[1]).length,noOf(l[0])-1)}<span class="sub">${noOf(l[0])} / ${inCh(l[1]).length}話</span><span class="btn" style="display:grid;place-items:center">続きから</span></button>
+ ${S.moya.length?`<section class="card"><h2 class="lab n">モヤモヤする話<button class="link go" data-go="toc">すべて見る</button></h2><p class="val">${S.moya.length}<small>話</small></p><div class="rows">${S.moya.slice(0,2).map(i=>lrow(by(i))).join('')}</div></section>`:''}
+ <section class="card"><h2 class="lab n">最近読んだ話<button class="link go" data-go="log">記録を見る</button></h2><p style="font-size:18px;font-weight:700;line-height:1.5">${esc(by(S.recent[0])[2])}</p><p class="sub">${esc(ONE[S.recent[0]])}</p></section>
+ <section class="card"><h2 class="lab n">章ごとの進み具合</h2><div class="prog">${CH.slice(1).map((c,i)=>{const a=cnt(i+1),b=inCh(i+1).length;return`<button class="c${i+1}" data-go="toc" data-ch="${i+1}">${ico(i+1)}<b>${c}</b><span class="sub">${a} / ${b}話</span><span class="bar"><i style="width:${a/b*100}%"></i></span></button>`;}).join('')}</div></section>
+ <section class="card"><h2 class="lab n">試験日程<button class="link go" data-go="exam">すべて見る</button></h2><div class="rows"><div style="padding:6px 0"><p class="sub">基本情報</p><p class="val" style="font-size:22px">いつでも受けられます</p><p class="sub">${EXAM[0].e.slice(0,2).filter(e=>today()<e[1]).map(e=>`${jd(e[1])}に${e[0]}（予定）`).join('、')}</p></div><div style="padding:10px 0 0"><p class="sub">支援士${e0?`　${e0[0]}`:''}</p><p class="val" style="font-size:22px">${e0?when(e0):'未発表'}</p><p class="sub">${e0?`${jd(e0[1])}〜${jd(e0[2]).slice(5)}`:'2027年秋以降'}</p></div></div></section></div>`;},
+toc(){return`<div class="page two"><h1 class="big">目次</h1>${S.moya.length?`<section class="card full"><h2 class="lab n">モヤモヤする話</h2><div class="rows">${S.moya.map(i=>lrow(by(i))).join('')}</div></section>`:''}${CH.slice(1).map((c,i)=>`<section class="card c${i+1}" id="ch${i+1}"><h2 class="lab">${ico(i+1)}${i+1}章　${c}<span class="go">${cnt(i+1)} / ${inCh(i+1).length}話</span></h2><div class="rows">${inCh(i+1).map(lrow).join('')}</div></section>`).join('')}</div>`;},
+words(){return`<div class="page"><h1 class="big">言葉</h1><input class="find" type="search" placeholder="例：DNS、ポート番号" aria-label="言葉を検索" value="${esc(S.find)}"><p class="sub">見本には、3章などの${WORDS.length}語だけを入れています。</p><div id="wl"></div></div>`;},
+log(){return`<div class="page two"><button class="link full" data-go="home" style="justify-self:start;text-decoration:none;display:flex;align-items:center;margin-left:-8px">${UI.back}概要</button><h1 class="big">記録</h1><section class="card"><h2 class="lab n">最近読んだ話</h2><div class="rows">${S.recent.map(i=>`<div>${lrow(by(i))}<p class="sub" style="padding:0 0 12px 48px">${esc(ONE[i])}</p></div>`).join('')}</div></section><section class="card full"><h2 class="lab n">記録の保存</h2><p>保存済み</p><button class="btn q" data-toast="ここで、消えるものと件数を確かめてから消せます。見本では消えません。" style="justify-self:start">記録を消す</button></section></div>`;},
+exam(){return`<div class="page two"><button class="link full" data-go="home" style="justify-self:start;text-decoration:none;display:flex;align-items:center;margin-left:-8px">${UI.back}概要</button><h1 class="big">試験日程</h1><p class="full">${CHECKED}に確認。申し込む前に、<a href="https://www.ipa.go.jp/shiken/" rel="noreferrer" style="color:inherit">IPAの公式ページ</a>で最新の日程を確かめてください。</p>${exams().map(x=>`<section class="card"><h2 style="font-size:18px">${x.n}</h2><p class="sub">${x.s}</p><div class="rows">${x.e.map(e=>`<div style="padding:12px 0"><p class="sub">${e[0]}</p>${e[1]?`<p style="font-size:18px;font-weight:700">${when(e)}</p><p class="sub">${e[2]?`${jd(e[1])}〜${jd(e[2]).slice(5)}`:e[3]||''}</p>`:`<p style="font-size:18px;font-weight:700">${e[3]}</p>`}</div>`).join('')}</div></section>`).join('')}</div>`;}
+};
+const NAMES={home:'概要',toc:'目次',words:'言葉'};
+function draw(focus){
+  const f=S.view;
+  if(f==='learn')return drawLearn(focus);if(f==='sum')return drawSum();
+  const tab=NAMES[f]?f:'home';
+  app.innerHTML=`<div class="shell tab"><main class="view" tabindex="-1">${V[f]()}</main><nav class="tabs" aria-label="画面の切り替え">${Object.entries(NAMES).map(([k,n])=>`<button data-go="${k}" ${k===tab?'aria-current="page"':''}>${UI[k]}${n}</button>`).join('')}</nav></div>`;
+  if(f==='words'){drawWords();$('.find',app).oninput=e=>{S.find=e.target.value;drawWords();};}
+  if(focus)$('.view',app).focus({preventScroll:true});
+}
+const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s・（）()]/g,'');
+function drawWords(){const q=norm(S.find),w=WORDS.filter(x=>norm(x[0]+x[1]).includes(q)).sort((a,b)=>q?norm(b[0]).includes(q)-norm(a[0]).includes(q):0);
+ $('#wl').innerHTML=w.length?`<div class="card rows" style="gap:0">${w.map(x=>{const l=by(x[2]);return`<details class="c${l[1]}"><summary><b>${esc(x[0])}</b><span class="sub">${esc(x[1])}</span></summary><p class="sub">出てくる話</p>${lrow(l)}</details>`;}).join('')}</div>`:`<div class="card"><p>この言葉の説明は、まだ入っていません。</p></div>`;}
+let mounted={};
+/* 学習画面の上部。左上は閉じる（前の話を見直している間は元の話へ戻る）。真ん中を押すと話の一覧、バーは1本が1話で、押すとその話へ */
+const noOf=id=>inCh(by(id)[1]).findIndex(l=>l[0]===id)+1;
+function head(l){const ls=inCh(l[1]),no=noOf(l[0]),b=S.back;
+  return`<header class="lh"><div class="top">${b?`<button class="bk" data-back aria-label="${noOf(b.id)}話の続きへ戻る">${UI.back}${noOf(b.id)}話</button>`:`<button class="x" data-close aria-label="閉じる">${UI.x}</button>`}<button class="pick" data-list aria-haspopup="dialog" aria-label="${l[1]}章、${ls.length}話のうち${no}話。ほかの話を選ぶ">${l[1]}章　${no} / ${ls.length}話${UI.down}</button></div>
+  <nav class="steps" aria-label="この章の話">${ls.map((x,i)=>`<button data-ep="${x[0]}" class="${i<no?'on':''}" ${x===l?'aria-current="true"':''} aria-label="${i+1}話、${esc(x[2])}"><i></i></button>`).join('')}</nav><h1>${esc(l[2])}</h1></header>`;}
+function drawList(){const c=by(S.id)[1],h=document.createElement('div');h.id='pop';h.className='c'+c;
+  h.innerHTML=`<button class="dim" data-unlist tabindex="-1" aria-label="一覧を閉じる"></button><section class="pop" role="dialog" aria-modal="true" aria-label="${c}章の話" tabindex="-1"><p class="lab">${ico(c)}${CH[c]}</p>${inCh(c).map((x,i)=>`<button data-ep="${x[0]}" ${x[0]===S.id?'aria-current="true"':''}><span class="no">${i+1}</span><span class="t">${esc(x[2])}</span>${S.read.has(x[0])?`<span role="img" aria-label="読んだ" style="display:flex">${UI.ok}</span>`:''}</button>`).join('')}</section>`;
+  app.append(h);for(const e of app.children)e.inert=e!==h;const cur=$('[aria-current]',h);cur.focus({preventScroll:true});cur.scrollIntoView({block:'nearest'});}
+function unlist(back){if(!$('#pop'))return;$('#pop').remove();for(const e of app.children)e.inert=false;if(back)$('.pick',app)?.focus();}
+function drawLearn(focus){
+  const l=by(S.id),B=BODY[S.id],[t,f]=B.c[S.k],n=B.c.length,ls=inCh(l[1]);S.pos[S.id]=S.k;
+  app.innerHTML=`<div class="learn c${l[1]}">${head(l)}
+  <main class="lb" tabindex="-1"><div class="figbox"></div><p class="txt">${key(t)}</p></main>
+  <footer class="foot"><nav class="pg" aria-label="この話のコマ">${B.c.map((_,i)=>`<button data-k="${i}" ${i===S.k?'aria-current="step"':''} aria-label="${n}コマのうち${i+1}コマ目${i===S.k?'、いまここ':'へ'}"><i></i></button>`).join('')}</nav><div class="nav"><button class="btn q" data-step="-1" ${S.k?'':'disabled'}>もどる</button><button class="btn main" data-step="1">${S.k===n-1?'まとめを見る':'つぎへ'}</button></div></footer></div>`;
+  const id=S.id+S.k,box=$('.figbox',app);
+  if(!mounted[id]){const d=document.createElement('div');d.className='fig';typeof f==='function'?f(d):d.innerHTML=f;mounted[id]=d;}
+  box.append(mounted[id]);if(focus)$(focus,app)?.focus({preventScroll:true});
+}
+function drawSum(){const l=by(S.id),x=nextOf(S.id),m=S.moya.includes(S.id);
+  app.innerHTML=`<div class="learn c${l[1]}">${head(l)}<main class="view" tabindex="-1"><div class="page sum"><section class="card" style="padding:24px 20px"><p class="one">${esc(ONE[S.id])}</p></section>
+  ${S.back?`<button class="btn" data-back>${noOf(S.back.id)}話へ戻る</button>`:''}
+  ${x?`<button class="card" data-ep="${x[0]}"><span class="sub">次の話</span><span style="font-size:18px;font-weight:700">${esc(x[2])}</span><span class="btn ${S.back?'q':''}" style="display:grid;place-items:center;min-height:52px">次の話へ</span></button>`:'<button class="btn" data-go="toc">目次へ</button>'}
+  <button class="btn q" data-moya aria-pressed="${m}" style="min-height:52px">${m?'「まだモヤモヤする」を外す':'まだモヤモヤする'}</button>
+  <section class="card"><h2 class="lab n">この話で出てきた言葉</h2><dl class="terms">${WORDS.filter(w=>w[2]===S.id).map(w=>`<div><dt>${esc(w[0])}</dt><dd>${esc(w[1])}</dd></div>`).join('')}</dl></section>
+  <section class="card"><p class="sub">過去問道場で解くときの分野</p><p style="font-weight:700">${BODY[S.id].f}</p></section>
+  <div style="display:flex;justify-content:center;gap:24px"><button class="link" data-last>最後のコマに戻る</button><button class="link" data-again>はじめから読む</button></div></div></main></div>`;$('.view',app).focus({preventScroll:true});}
+let tt;function toast(t){$('.toast',app)?.remove();const d=document.createElement('p');d.className='toast';d.setAttribute('role','status');d.textContent=t;app.append(d);clearTimeout(tt);tt=setTimeout(()=>d.remove(),3500);}
+function open(id){if(!BODY[id])return toast('この話は見本に入っていません。3章の1〜3話と、5章の「一番長い道が、全体の日数を決める」を試せます。');
+  if(!['learn','sum'].includes(S.view)){S.from=S.view;S.back=null;}S.k=S.read.has(id)?0:S.pos[id]||0;S.id=id;S.fin=false;mounted={};S.view='learn';draw('.lb');}
+/* 同じ章の話へ移る。前の話なら、いまの場所を「戻る先」として覚える */
+const order=id=>LESSONS.findIndex(l=>l[0]===id);
+function jump(id){if(id===S.id&&S.view==='learn')return;if(S.back?.id===id)return goBack();if(!BODY[id])return open(id);
+  if(!S.back&&order(id)<order(S.id))S.back={id:S.id,k:S.k,view:S.view};else if(S.back&&order(id)>order(S.back.id))S.back=null;open(id);}
+function restore(){const b=S.back;S.back=null;S.id=b.id;S.k=b.k;S.fin=b.view==='sum';mounted={};return b.view;}
+function goBack(){S.view=restore();draw('.lb');}
+function goStep(k){S.k=k;S.fin=false;S.view='learn';draw('.lb');}
+function step(d){const n=BODY[S.id].c.length,k=S.k+d;if(k<0)return;if(k>=n){S.read.add(S.id);S.recent=[S.id,...S.recent.filter(x=>x!==S.id)].slice(0,10);S.fin=true;S.view='sum';return draw();}S.k=k;draw(d>0?'.main':'.lb');}
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.toast)toast(d.toast);else if('list'in d)drawList();else if('unlist'in d)unlist(true);else if(d.ep){unlist(d.ep===S.id);jump(d.ep);}else if('back'in d)goBack();else if(b.closest('.pg')||'last'in d)goStep('last'in d?by(S.id)[3]-1:+d.k);else if(d.open)open(d.open);else if(d.go){S.view=d.go;draw(true);const c=d.ch&&$('#ch'+d.ch);if(c)c.scrollIntoView();}
+  else if('close'in d){if(S.back)restore();S.view=S.from;draw(true);}else if(d.step)step(+d.step);
+  else if('moya'in d){S.moya=S.moya.includes(S.id)?S.moya.filter(x=>x!==S.id):[S.id,...S.moya];const y=$('.view',app).scrollTop;drawSum();$('.view',app).scrollTop=y;$('[data-moya]',app).focus({preventScroll:true});}
+  else if('again'in d){mounted={};S.k=0;S.fin=false;S.view='learn';draw('.lb');}});
+addEventListener('keydown',e=>{if($('#pop')){if(e.key==='Escape')unlist(true);return;}if(S.view!=='learn'||e.target.closest?.('input')||e.altKey||e.metaKey||e.ctrlKey)return;if(e.key==='ArrowRight'){e.preventDefault();step(1);}if(e.key==='ArrowLeft'){e.preventDefault();step(-1);}});
+document.querySelector('.bench').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.closest('[data-set]');for(const x of g.children)x.setAttribute('aria-pressed',x===b);if(g.dataset.set==='w')app.dataset.w=b.dataset.v;else b.dataset.v?document.documentElement.dataset.theme=b.dataset.v:delete document.documentElement.dataset.theme;});
+draw();
+</script>
+</body>
+</html>
