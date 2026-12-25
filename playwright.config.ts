@@ -8,6 +8,9 @@ process.env.LOGIN_KEY ??= randomBytes(32).toString("base64url");
 export default defineConfig({
   testDir: "tests/e2e",
   forbidOnly: true,
+  // ファイルの中の検査も同時に動かす。パソコンに負担をかけすぎないよう、4つまでにする。
+  fullyParallel: true,
+  workers: 4,
   reporter: "list",
   use: { baseURL: `http://localhost:${PORT}` },
   projects: [

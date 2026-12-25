@@ -1,0 +1,161 @@
+import { expect } from "@playwright/test";
+import { LESSONS } from "../../content";
+import {
+  button,
+  card,
+  dot,
+  overflow,
+  readThrough,
+  screenTitle,
+  signIn,
+  tab,
+  test,
+  waitForOfflineReady,
+} from "./support";
+
+test("タブで、概要、目次、言葉を行き来できる", async ({ page }) => {
+  await signIn(page);
+  for (const name of ["目次", "言葉", "概要"]) {
+    await tab(page, name).click();
+    await expect(screenTitle(page, name)).toBeVisible();
+    await expect(tab(page, name)).toHaveAttribute("aria-current", "page");
+  }
+});
+
+test("目次に全部の話があり、読んだ話と途中の話が分かる", async ({ page }) => {
+  await signIn(page);
+  await readThrough(page, "bit");
+  await button(page, "まだモヤモヤする").click();
+  await page.goto("/lessons/hex");
+  await button(page, "つぎへ").click();
+
+  await page.goto("/toc");
+  const first = card(page, "コンピュータの正体");
+  await expect(first).toContainText("1 / 12話");
+  await expect(first.getByRole("link", { name: /なぜ0と1/ })).toContainText("読んだ");
+  await expect(first.getByRole("link", { name: /16進数/ })).toContainText("2コマ目まで");
+  await expect(card(page, "モヤモヤする話").getByRole("link")).toHaveCount(1);
+  // モヤモヤの1行と、全部の話
+  await expect(page.getByRole("main").getByRole("link")).toHaveCount(LESSONS.length + 1);
+
+  await first.getByRole("link", { name: /16進数/ }).click();
+  await expect(dot(page, 2)).toHaveAttribute("aria-current", "step");
+  await button(page, "閉じる").click();
+  await expect(screenTitle(page, "目次")).toBeVisible();
+});
+
+test("概要の進み具合から、目次のその章へ移れる", async ({ page }) => {
+  await signIn(page);
+  await card(page, "章ごとの進み具合")
+    .getByRole("link", { name: /決まりを守る/ })
+    .click();
+  await expect(card(page, "決まりを守る")).toBeInViewport();
+});
+
+test("言葉を検索して、説明と出てくる話を開ける", async ({ page }) => {
+  await signIn(page);
+  await tab(page, "言葉").click();
+  await page.getByRole("searchbox", { name: "言葉を検索" }).fill("ｄｎｓ");
+  const word = page.getByRole("main").locator("details").first();
+  await word.locator("summary").click();
+  await expect(word).toContainText("名前と住所を結び付ける仕組み");
+  await word.getByRole("link").first().click();
+  await expect(screenTitle(page, "住所と、名前の案内所")).toBeVisible();
+  await button(page, "閉じる").click();
+  await page.getByRole("searchbox", { name: "言葉を検索" }).fill("存在しない言葉");
+  await expect(page.getByText("この言葉の説明は、まだ入っていません")).toBeVisible();
+});
+
+test("記録を見て、確かめてから消せる", async ({ page }) => {
+  await signIn(page);
+  await readThrough(page, "bit");
+  await page.goto("/records");
+  await expect(card(page, "最近読んだ話")).toContainText("右から1・2・4・8の重さを足せば読める。");
+
+  await button(page, "記録を消す").click();
+  await expect(page.getByRole("dialog")).toContainText("読んだ話　1話");
+  await button(page, "やめる").click();
+  await expect(card(page, "最近読んだ話")).toBeVisible();
+
+  await button(page, "記録を消す").click();
+  await button(page, "消す").click();
+  await expect(card(page, "最近読んだ話")).toBeHidden();
+  await expect(button(page, "記録を消す")).toBeHidden();
+  await page.reload();
+  await expect(card(page, "章ごとの進み具合")).toContainText("0 / 12話");
+});
+
+test.describe("試験日程", () => {
+  test("概要に2つ、専用の画面に全部を出す", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2027-02-26T12:00:00+09:00"));
+    await signIn(page);
+    await expect(card(page, "試験日程")).toContainText("申込は あと1日");
+    await card(page, "試験日程").getByRole("link", { name: "すべて見る" }).click();
+    await expect(screenTitle(page, "試験日程")).toBeVisible();
+    await expect(page.getByRole("link", { name: "IPAの公式ページ" })).toHaveCount(3);
+    await page.getByRole("main").getByRole("link", { name: "概要" }).click();
+    await expect(screenTitle(page, "概要")).toBeVisible();
+  });
+
+  test("通信がなくても、控えの日程を出す", async ({ page, context }) => {
+    await signIn(page);
+    await waitForOfflineReady(page);
+    await context.setOffline(true);
+    await page.goto("/exams");
+    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(3);
+  });
+});
+
+test.describe("控えもないとき", () => {
+  test.use({ serviceWorkers: "block" });
+
+  test("日程を読み込めなくても、ほかのカードは使える", async ({ page }) => {
+    await page.route("**/exams.json*", (route) => route.abort());
+    await signIn(page);
+    await expect(card(page, "章ごとの進み具合")).toBeVisible();
+    await expect(card(page, "試験日程")).toBeHidden();
+    await page.goto("/exams");
+    await expect(page.getByText("日程を読み込めませんでした")).toBeVisible();
+  });
+
+  test("端末に保存できなくても、読むことは続けられる", async ({ page }) => {
+    await page.addInitScript(() => {
+      IDBFactory.prototype.open = () => {
+        throw new DOMException("blocked", "InvalidStateError");
+      };
+    });
+    await signIn(page);
+    await expect(page.getByText("この端末に保存できませんでした")).toBeVisible();
+    await page.getByRole("link", { name: "ここから始める" }).click();
+    await button(page, "つぎへ").click();
+    await expect(dot(page, 2)).toHaveAttribute("aria-current", "step");
+  });
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`どの画面も、横にはみ出さず、押せる大きさがある（${colorScheme}）`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await signIn(page);
+    await readThrough(page, "bit");
+    await button(page, "まだモヤモヤする").click();
+    for (const path of ["/", "/toc", "/words", "/records", "/exams"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(
+        page
+          .getByRole("main")
+          .getByRole("heading", { level: 2 })
+          .or(page.locator("details"))
+          .first(),
+      ).toBeVisible();
+      expect(await overflow(page), path).toBeLessThanOrEqual(0);
+      const small = await page.evaluate(() =>
+        [...document.querySelectorAll("button, a, summary, input")]
+          .filter((element) => element.checkVisibility())
+          .filter((element) => element.getBoundingClientRect().height < 43.5)
+          .map((element) => element.textContent),
+      );
+      expect(small, path).toEqual([]);
+    }
+  });
+}

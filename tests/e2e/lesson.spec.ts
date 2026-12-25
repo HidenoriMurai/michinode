@@ -1,11 +1,18 @@
-import { expect, type Page, test } from "@playwright/test";
-import { collectProblems, overflow, signIn, waitForOfflineReady } from "./support";
+import { expect, type Page } from "@playwright/test";
+import {
+  button,
+  collectProblems,
+  dot,
+  overflow,
+  readThrough,
+  screenTitle,
+  signIn,
+  test,
+  waitForOfflineReady,
+} from "./support";
 
-const heading = (page: Page) =>
-  page.getByRole("heading", { level: 1, name: "なぜ0と1だけで動くのか" });
-const overview = (page: Page) => page.getByRole("heading", { level: 1, name: "概要" });
-const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
-const dot = (page: Page, frame: number) => button(page, `5コマのうち${frame}コマ目`);
+const heading = (page: Page) => screenTitle(page, "なぜ0と1だけで動くのか");
+const overview = (page: Page) => screenTitle(page, "概要");
 const bit = (page: Page, weight: number) =>
   page.getByRole("switch", { name: `${weight}のスイッチ`, exact: true });
 
@@ -18,7 +25,7 @@ async function openLesson(page: Page) {
 async function expectFrame(page: Page, frame: number) {
   await expect(dot(page, frame)).toHaveAttribute("aria-current", "step");
   await expect(page.getByRole("contentinfo").getByRole("status")).toHaveText(
-    `5コマのうち${frame}コマ目`,
+    new RegExp(`のうち${frame}コマ目$`),
   );
 }
 
@@ -81,7 +88,7 @@ test("矢印キーでコマを移れる", async ({ page }) => {
 
 test("点を押すと、そのコマへ移る", async ({ page }) => {
   await openLesson(page);
-  await expect(page.getByText("1章　1話")).toBeVisible();
+  await expect(page.getByRole("button", { name: "1章 1 / 12話" })).toBeVisible();
   await dot(page, 3).click();
   await expectFrame(page, 3);
   await expect(page.getByText("右から順に1、2、4、8")).toBeVisible();
@@ -139,10 +146,10 @@ test("最初に戻せて、コマを移っても残る", async ({ page }) => {
   await button(page, "もどる").click();
   await expect(bit(page, 16)).toBeChecked();
 
+  // 閉じて開き直すと、コマは続きから、図は最初の状態から始まる。
   await button(page, "閉じる").click();
-  await page.getByRole("link", { name: "ここから始める" }).click();
-  await expectFrame(page, 1);
-  await dot(page, 4).click();
+  await page.getByRole("link", { name: "続きから" }).click();
+  await expectFrame(page, 4);
   await expect(bit(page, 16)).not.toBeChecked();
 });
 
@@ -164,8 +171,8 @@ test("×でも戻るでも、概要に戻る", async ({ page }) => {
   await button(page, "閉じる").click();
   await expect(overview(page)).toBeVisible();
 
-  await page.getByRole("link", { name: "ここから始める" }).click();
-  await dot(page, 3).click();
+  await page.getByRole("link", { name: "続きから" }).click();
+  await expectFrame(page, 3);
   await page.goBack();
   await expect(overview(page)).toBeVisible();
 
@@ -175,6 +182,72 @@ test("×でも戻るでも、概要に戻る", async ({ page }) => {
 
   await page.goto("/lessons/unknown");
   await expect(overview(page)).toBeVisible();
+});
+
+test("バーと一覧から、ほかの話へ移れる", async ({ page }) => {
+  await openLesson(page);
+  await button(page, "3話　マイナスの数は、どう書くのか").click();
+  await expect(screenTitle(page, "マイナスの数は、どう書くのか")).toBeVisible();
+
+  await page.getByRole("button", { name: "1章 3 / 12話" }).click();
+  const list = page.getByRole("dialog", { name: "話の一覧" });
+  await expect(list.getByRole("button")).toHaveCount(12);
+  // 一覧を開いている間は、矢印キーでコマを動かさない。
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Escape");
+  await expect(list).toBeHidden();
+  await expectFrame(page, 1);
+
+  await page.getByRole("button", { name: "1章 3 / 12話" }).click();
+  await list.getByRole("button", { name: "16進数は、人間のための略記" }).click();
+  await expect(screenTitle(page, "16進数は、人間のための略記")).toBeVisible();
+});
+
+test("前の話を見直しても、元のコマへ1回で戻れる", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/lessons/neg");
+  await dot(page, 3).click();
+  await button(page, "1話　なぜ0と1だけで動くのか").click();
+  await expect(heading(page)).toBeVisible();
+  await button(page, "つぎへ").click();
+
+  await page.getByRole("button", { name: /^3話 ?へ戻る$/ }).click();
+  await expect(screenTitle(page, "マイナスの数は、どう書くのか")).toBeVisible();
+  await expectFrame(page, 3);
+  await expect(button(page, "閉じる")).toBeVisible();
+
+  // 見直しの途中で閉じても、「続きから」は元の話のまま。
+  await button(page, "1話　なぜ0と1だけで動くのか").click();
+  await button(page, "つぎへ").click();
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "続きから" })).toContainText(
+    "マイナスの数は、どう書くのか",
+  );
+});
+
+test("まとめから次の話へ進め、モヤモヤを付け外しできる", async ({ page }) => {
+  await signIn(page);
+  await readThrough(page, "bit");
+  const moya = button(page, "まだモヤモヤする");
+  await moya.click();
+  await expect(moya).toHaveAttribute("aria-pressed", "true");
+  await moya.click();
+  await expect(moya).toHaveAttribute("aria-pressed", "false");
+  await page.getByRole("button", { name: "次の話へ" }).click();
+  await expect(screenTitle(page, "16進数は、人間のための略記")).toBeVisible();
+  await expectFrame(page, 1);
+});
+
+test("つまみを矢印キーで動かしている間は、コマが動かない", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/lessons/bep");
+  await dot(page, 4).click();
+  const slider = page.getByRole("slider", { name: "売れた個数" });
+  await slider.focus();
+  for (let count = 0; count < 4; count += 1) await page.keyboard.press("ArrowRight");
+  await expect(slider).toHaveValue("500");
+  await expect(page.getByRole("main").getByRole("status")).toContainText("ちょうどゼロ");
+  await expect(dot(page, 4)).toHaveAttribute("aria-current", "step");
 });
 
 for (const colorScheme of ["light", "dark"] as const) {
@@ -189,8 +262,10 @@ for (const colorScheme of ["light", "dark"] as const) {
       const controls = page.locator("button:visible");
       for (const control of await controls.all()) {
         const box = await control.boundingBox();
-        const isDot = /コマ目$/.test((await control.getAttribute("aria-label")) ?? "");
-        expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(isDot ? 32 : 44);
+        const name = (await control.getAttribute("aria-label")) ?? "";
+        // 点と話のバーは細くてよい。同じことを、「つぎへ」と話の一覧でもできる。
+        const least = /コマ目$/.test(name) ? 32 : /^\d+話/.test(name) ? 24 : 44;
+        expect(Math.min(box?.width ?? 0, box?.height ?? 0), name).toBeGreaterThanOrEqual(least);
       }
       await next.click();
     }
@@ -235,7 +310,7 @@ test.describe("図の失敗", () => {
   test.use({ serviceWorkers: "block" });
 
   test("図が壊れても、読み進められる", async ({ page }) => {
-    await page.route(/BitsFigure.*\.js/, (route) => route.abort());
+    await page.route(/\/bit-[\w-]+\.js/, (route) => route.abort());
     await openLesson(page);
     await dot(page, 4).click();
     await expect(page.getByText("この図を動かせませんでした")).toBeVisible();
