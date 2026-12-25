@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApi } from "../../src/api/app";
 import { createRecordBook } from "../../src/app/records/book";
 import { FIRST_STATE, type RecordDatabase, type SavedBook } from "../../src/app/records/database";
+import { startFrame, studyOf } from "../../src/core/records";
 import { createMemoryRecordStore } from "../support/memory-record-store";
 import { createMemoryUserStore } from "../support/memory-user-store";
 
@@ -270,6 +271,19 @@ describe("うまくいかないとき", () => {
       expect(device.book.hasUnsent()).toBe(false);
       expect((await openDevice()).keys()).toEqual(["read:hex"]);
     });
+  });
+
+  it("時計が1時間進んだ端末で、読み終えた話を読み返しても、続きのコマが変わらない", async () => {
+    app = createApp(() => Date.now() - 60 * MINUTE);
+    network.online = false;
+    const device = await openDevice();
+    device.read("bit");
+    wait(MINUTE);
+    device.book.write([{ kind: "position", item: "bit", value: 2 }]);
+    network.online = true;
+    await device.book.sync();
+    const study = studyOf(device.book.get().records, () => true);
+    expect(startFrame(study, { id: "bit", frames: [1, 2, 3, 4] })).toBe(2);
   });
 
   it("時計が1時間遅れた端末でも、サーバーの時刻に合わせて日時を付ける", async () => {

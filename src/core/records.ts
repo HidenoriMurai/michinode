@@ -69,18 +69,27 @@ const MAX_AHEAD = 5 * 60 * 1000;
 
 /**
  * 5分以上先の日時が届いたら、先の日時をサーバーの今に直す。未来の日時が、後の記録に勝ち続けるのを防ぐ。
- * 消した日時は、その後の記録まで消さないよう、記録より必ず前にする。
+ * 読み終えた後に読み返したか、消した後に読んだかは、日時の前後で決まる。直しても、前後は1つも変えない。
  */
 export function fixTimes(
   { records, resetAt }: Pick<SyncRequest, "records" | "resetAt">,
   now: number,
 ): Pick<SyncRequest, "records" | "resetAt"> {
   const kept = records.filter(({ at }) => at > resetAt);
-  const newest = Math.max(resetAt, ...kept.map(({ at }) => at));
-  if (newest < now + MAX_AHEAD) return { records: kept, resetAt };
+  const times = [...new Set([resetAt, ...kept.map(({ at }) => at)])].sort((a, b) => b - a);
+  if (Math.max(...times) < now + MAX_AHEAD) return { records: kept, resetAt };
+
+  // 新しいほうから順に、1つ後の日時より必ず前になるように詰める。
+  const fixed = new Map<number, number>();
+  let limit = now;
+  for (const at of times) {
+    fixed.set(at, Math.min(at, limit));
+    limit = Math.min(at, limit) - 1;
+  }
+  const fix = (at: number) => fixed.get(at) ?? at;
   return {
-    records: kept.map((record) => ({ ...record, at: Math.min(record.at, now) })),
-    resetAt: Math.min(resetAt, kept.length > 0 ? now - 1 : now),
+    records: kept.map((record) => ({ ...record, at: fix(record.at) })),
+    resetAt: fix(resetAt),
   };
 }
 

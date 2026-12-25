@@ -168,6 +168,30 @@ describe("日時の直し", () => {
     expect(fix([now + 7 * minute, 5], 3)).toEqual([[now, 5], 3]);
   });
 
+  it("どの組み合わせでも、日時の前後は変わらず、先の日時は残らない", () => {
+    const choices = [-2, -1, 0, 1, 4 * minute, 5 * minute, 6 * minute, 60 * minute];
+    const wrong: string[] = [];
+    for (const a of choices)
+      for (const b of choices)
+        for (const c of choices)
+          for (const reset of choices) {
+            // 端末は、消した後の記録だけを送る。
+            const sent = [a, b, c].filter((at) => at > reset).map((at) => now + at);
+            const [times, resetAt] = fix(sent, now + reset) as [number[], number];
+            const before = [now + reset, ...sent];
+            const after = [resetAt, ...times];
+            const isSameOrder = before.every((x, i) =>
+              before.every(
+                (y, j) => Math.sign(x - y) === Math.sign((after[i] ?? 0) - (after[j] ?? 0)),
+              ),
+            );
+            const isFixed = Math.max(...before) < now + 5 * minute || Math.max(...after) === now;
+            if (after.length !== before.length || !isSameOrder || !isFixed)
+              wrong.push(`${before.map((at) => at - now)} → ${after.map((at) => at - now)}`);
+          }
+    expect(wrong).toEqual([]);
+  });
+
   it("消す前の記録は、直しても戻らない", () => {
     expect(fix([now + 6 * minute, 5], now + 6 * minute)).toEqual([[], now]);
   });
