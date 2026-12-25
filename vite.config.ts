@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,svg,png,webmanifest}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,json,webmanifest}"],
         navigateFallback: "/index.html",
         // APIと、Cloudflareが使うアドレスには、控えから答えない。
         navigateFallbackDenylist: [/^\/api\//, /^\/cdn-cgi\//],

@@ -1,13 +1,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApi } from "../../src/api/app";
 import type { Authenticate, KeyLogin } from "../../src/api/ports";
+import { MAX_RECORDS, type StudyRecord, syncResponseSchema } from "../../src/core/records";
 import { sessionResponseSchema } from "../../src/core/session";
+import { createMemoryRecordStore } from "../support/memory-record-store";
 import { createMemoryUserStore } from "../support/memory-user-store";
+import { describeRecordStoreContract } from "../support/record-store-contract";
 import { describeUserStoreContract } from "../support/user-store-contract";
 
 // Node.jsとWorkersの両方で動かす。公開先に固有のものは、ここでは使わない。
 
 const OWN_PAGE = { "X-Requested-With": "XMLHttpRequest", "Sec-Fetch-Site": "same-origin" };
+const NOW = 1_000_000;
 const signedIn: Authenticate = async () => ({ provider: "test", subject: "alice" });
 const signedOut: Authenticate = async () => null;
 
@@ -18,7 +22,8 @@ function setUp(authenticate: Authenticate, login?: KeyLogin) {
     authenticate,
     ...(login && { login }),
     users,
-    now: () => 1_000,
+    records: createMemoryRecordStore(),
+    now: () => NOW,
     createId: () => `user-${++next}`,
   });
   const get = (path: string, headers: Record<string, string> = OWN_PAGE) =>
@@ -117,6 +122,86 @@ describe("POST /api/login", () => {
   });
 });
 
+describe("POST /api/sync", () => {
+  const record = (item: string, at: number): StudyRecord => ({
+    kind: "read",
+    item,
+    value: null,
+    at,
+  });
+  const body = (records: readonly unknown[], resetAt = 0) =>
+    JSON.stringify({ since: 0, records, resetAt });
+
+  it("記録を受け取り、同期番号とサーバーの時刻を返す", async () => {
+    const response = await setUp(signedIn).post("/api/sync", body([record("bit", 5)]));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(syncResponseSchema.parse(await response.json())).toEqual({
+      seq: 1,
+      now: NOW,
+      resetAt: 0,
+      records: [record("bit", 5)],
+    });
+  });
+
+  it("5分以上先の日時は、記録も消した印も、サーバーの今に直す", async () => {
+    const { post } = setUp(signedIn);
+    const ahead = NOW + 5 * 60_000;
+    const saved = await (await post("/api/sync", body([record("bit", ahead)]))).json();
+    expect(saved).toMatchObject({ records: [{ at: NOW }] });
+    const cleared = await (await post("/api/sync", body([], ahead))).json();
+    expect(cleared).toMatchObject({ resetAt: NOW, records: [] });
+  });
+
+  it("消した後に読んだ記録は、どちらの日時が先に進んでいても残る", async () => {
+    const minute = 60_000;
+    for (const [resetAt, at] of [
+      [NOW + 60 * minute, NOW + 61 * minute],
+      [NOW + 4 * minute, NOW + 30 * minute],
+      [NOW - minute, NOW + 30 * minute],
+    ] as const) {
+      const { post } = setUp(signedIn);
+      const saved = await (await post("/api/sync", body([record("bit", at)], resetAt))).json();
+      expect(saved).toMatchObject({ records: [{ item: "bit", at: NOW }] });
+      expect(saved.resetAt).toBeLessThan(NOW);
+    }
+  });
+
+  it("教材にない話の記録は、受け取らずに外す", async () => {
+    const response = await setUp(signedIn).post(
+      "/api/sync",
+      body([record("unknown", 5), record("bit", 5)]),
+    );
+    expect(await response.json()).toMatchObject({ records: [record("bit", 5)] });
+  });
+
+  it.each([
+    ["形が壊れている", "{"],
+    ["項目が足りない", "{}"],
+    ["記録の形が違う", body([{ kind: "read", item: "bit" }])],
+    ["件数が多すぎる", body(Array.from({ length: MAX_RECORDS + 1 }, () => record("bit", 1)))],
+  ])("%sなら断る", async (_, broken) => {
+    expect((await setUp(signedIn).post("/api/sync", broken)).status).toBe(400);
+  });
+
+  it("上限の件数までは受け取り、大きすぎる内容は読まずに断る", async () => {
+    const { post } = setUp(signedIn);
+    const longest = Array.from({ length: MAX_RECORDS }, (_, at) => ({
+      kind: "position",
+      item: "x".repeat(32),
+      value: 20,
+      at: NOW + at,
+    }));
+    expect((await post("/api/sync", body(longest))).status).toBe(200);
+    expect((await post("/api/sync", " ".repeat(100 * 1024 + 1))).status).toBe(413);
+  });
+
+  it("ログインしていないか、ほかのサイトからなら断る", async () => {
+    expect((await setUp(signedOut).post("/api/sync", body([]))).status).toBe(401);
+    expect((await setUp(signedIn).post("/api/sync", body([]), {})).status).toBe(403);
+  });
+});
+
 describe("失敗したとき", () => {
   it("ないアドレスには404を返す", async () => {
     expect((await setUp(signedIn).get("/api/unknown")).status).toBe(404);
@@ -136,3 +221,8 @@ describe("失敗したとき", () => {
 });
 
 describeUserStoreContract("メモリ", createMemoryUserStore);
+describeRecordStoreContract("メモリ", async () => ({
+  store: createMemoryRecordStore(),
+  alice: "user-alice",
+  bob: "user-bob",
+}));

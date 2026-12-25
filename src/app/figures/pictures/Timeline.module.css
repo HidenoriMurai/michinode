@@ -1,0 +1,89 @@
+.timeline {
+  display: grid;
+  gap: 6px;
+}
+
+.row {
+  display: grid;
+  gap: 1px;
+  font-size: var(--size-note);
+  line-height: 1.4;
+}
+
+.track {
+  position: relative;
+  height: 30px;
+  border-radius: 7px;
+  background: var(--soft);
+}
+
+.track span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--card);
+  border-radius: 7px;
+  background: var(--text-sub);
+  color: var(--card);
+  font-weight: 700;
+  transition:
+    left 0.2s,
+    width 0.2s;
+  white-space: nowrap;
+}
+
+.track span[data-tone="on"] {
+  background: var(--chapter-text);
+  color: var(--on-chapter-text);
+}
+
+.track span[data-tone="off"] {
+  background: none;
+  color: var(--text-sub);
+}
+
+.track span[data-tone="gone"] {
+  border: 2px dashed var(--control-border);
+  background: none;
+  color: var(--text-sub);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 2px 0 0;
+  padding: 0;
+  color: var(--text-sub);
+  font-size: var(--size-note);
+  list-style: none;
+}
+
+.legend i {
+  display: inline-block;
+  width: 22px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 4px;
+  background: var(--text-sub);
+}
+
+.legend i[data-tone="on"] {
+  background: var(--chapter-text);
+}
+
+.legend i[data-tone="gone"] {
+  border: 2px dashed var(--control-border);
+  background: none;
+}
+
+@container (min-width: 460px) {
+  .row {
+    grid-template-columns: 7em 1fr;
+    gap: 8px;
+    align-items: center;
+  }
+}

@@ -1,5 +1,5 @@
-import { Activity, createElement, useEffect, useState } from "react";
-import type { Frame } from "../../core/lesson";
+import { Activity, createElement, useEffect } from "react";
+import type { Lesson } from "../../core/lesson";
 import { Figure } from "../figures/Figure";
 import styles from "./Frames.module.css";
 import { focusWhenShown } from "./focus";
@@ -12,29 +12,29 @@ function Explanation({ text }: { text: string }) {
   return createElement("p", { className: styles.text }, ...parts);
 }
 
-type Props = { frames: readonly Frame[]; onFinish: () => void };
+type Props = {
+  lesson: Pick<Lesson, "id" | "frames">;
+  /** 今のコマ。0から数える */
+  position: number;
+  onMove: (position: number) => void;
+  onFinish: () => void;
+};
 
 /**
  * 1話のコマ。全部のコマを裏で用意し、今のコマだけを見せる。
  * 開いたときに図を待たずに済み、コマを移っても図の状態が残る。
  */
-export function Frames({ frames, onFinish }: Props) {
-  const [position, setPosition] = useState(0);
+export function Frames({ lesson: { id, frames }, position, onMove, onFinish }: Props) {
   const isFirst = position === 0;
   const isLast = position === frames.length - 1;
 
-  function goTo(next: number) {
-    window.scrollTo(0, 0);
-    setPosition(next);
-  }
-
   function goBack() {
-    if (!isFirst) goTo(position - 1);
+    if (!isFirst) onMove(position - 1);
   }
 
   function goForward() {
     if (isLast) onFinish();
-    else goTo(position + 1);
+    else onMove(position + 1);
   }
 
   useEffect(() => {
@@ -43,6 +43,7 @@ export function Frames({ frames, onFinish }: Props) {
       // つまみや入力欄の操作には、矢印キーを横取りしない。
       if (event.target instanceof Element && event.target.closest("input, select, textarea"))
         return;
+      if (document.querySelector("dialog[open]")) return;
       if (event.key === "ArrowLeft") goBack();
       else if (event.key === "ArrowRight") goForward();
       else return;
@@ -58,7 +59,7 @@ export function Frames({ frames, onFinish }: Props) {
         {frames.map(({ text, figure }, index) => (
           <Activity key={text} mode={index === position ? "visible" : "hidden"}>
             <div className={styles.frame}>
-              <Figure figure={figure} />
+              <Figure figure={figure} lesson={id} />
               <Explanation text={text} />
             </div>
           </Activity>
@@ -75,7 +76,7 @@ export function Frames({ frames, onFinish }: Props) {
               type="button"
               aria-label={`${frames.length}コマのうち${index + 1}コマ目`}
               aria-current={index === position ? "step" : undefined}
-              onClick={() => goTo(index)}
+              onClick={() => onMove(index)}
             />
           ))}
         </nav>

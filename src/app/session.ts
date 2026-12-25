@@ -6,6 +6,8 @@ export type SessionState = "checking" | "signed-in" | "signed-out" | "expired" |
 export type SignInResult = "signed-in" | "rejected" | "unreachable";
 
 const SIGNED_IN_BEFORE = "michinode.signed-in-before";
+/** サーバーにつながらないとき、次に確かめるまでの間 */
+const RETRY = 60 * 1000;
 const OWN_PAGE = { "X-Requested-With": "XMLHttpRequest" };
 
 function rememberSignIn(): void {
@@ -56,27 +58,42 @@ export type Session = {
   signIn: (key: string) => Promise<SignInResult>;
 };
 
-/** 開いたときと、通信が戻ったときに、ログインの状態を確かめる。 */
+/**
+ * ログインの状態を確かめる。
+ * きっかけは、開いたとき、通信が戻ったとき、前面に戻ったとき。サーバーにつながらない間は、くり返す。
+ */
 export function useSession(): Session {
   const [state, setState] = useState<SessionState>("checking");
   // 後から始めた確認の結果だけを使う。
   const latest = useRef(0);
 
+  const check = useCallback(async () => {
+    latest.current += 1;
+    const current = latest.current;
+    const next = await fetchSession();
+    if (current === latest.current) setState(next);
+  }, []);
+
+  const checkAgain = useCallback(() => {
+    if (document.visibilityState === "visible" && navigator.onLine) void check();
+  }, [check]);
+
   useEffect(() => {
-    const check = async () => {
-      latest.current += 1;
-      const current = latest.current;
-      const next = await fetchSession();
-      if (current === latest.current) setState(next);
-    };
     void check();
-    const onOnline = () => void check();
-    window.addEventListener("online", onOnline);
+    window.addEventListener("online", check);
+    document.addEventListener("visibilitychange", checkAgain);
     return () => {
       latest.current += 1;
-      window.removeEventListener("online", onOnline);
+      window.removeEventListener("online", check);
+      document.removeEventListener("visibilitychange", checkAgain);
     };
-  }, []);
+  }, [check, checkAgain]);
+
+  useEffect(() => {
+    if (state !== "unreachable") return;
+    const timer = setInterval(checkAgain, RETRY);
+    return () => clearInterval(timer);
+  }, [state, checkAgain]);
 
   const signIn = useCallback(async (key: string) => {
     const result = await sendKey(key);

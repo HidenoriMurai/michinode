@@ -1,70 +1,146 @@
 import { Link } from "react-router";
-import { LESSONS } from "../../content";
-import { ComputerIcon } from "./icons";
+import { CHAPTERS, LESSONS } from "../../content";
+import type { Lesson } from "../core/lesson";
+import { type Continue, continueFrom, recentLessons, type Study } from "../core/records";
+import { each } from "./each";
+import { useExams } from "./exams";
 import styles from "./Overview.module.css";
-import { useOnline } from "./online";
-import type { SessionState } from "./session";
+import { Card, ChapterBadge, ChapterProgress, LessonLink, LessonRow } from "./parts";
+import parts from "./parts.module.css";
+import { useStudy } from "./records";
 
-type Props = {
-  session: Exclude<SessionState, "signed-out">;
-  onOpenLogin: () => void;
-};
+const lessonsOf = (ids: readonly string[]) =>
+  ids.flatMap((id) => LESSONS.find((lesson) => lesson.id === id) ?? []);
 
-function SessionStatus({ session, onOpenLogin }: Props) {
-  switch (session) {
-    case "checking":
-      return null;
-    case "signed-in":
-      return <p>ログイン中</p>;
-    case "expired":
-      return (
-        <>
-          <p>ログインし直すと、記録がそろいます</p>
-          <button className={styles.action} type="button" onClick={onOpenLogin}>
-            ログインし直す
-          </button>
-        </>
-      );
-    case "unreachable":
-      return <p>サーバーにつながりませんでした。読むことは続けられます</p>;
+/** 前の続きへの入口。一番大きく見せる。 */
+function ContinueCard({ next }: { next: Continue<Lesson> }) {
+  if (next.kind === "finished") {
+    return (
+      <Link className={styles.start} to="/toc" data-chapter={CHAPTERS.length}>
+        <h2 className={styles.title}>最後の話まで読みました</h2>
+        <span className={styles.go}>目次から選ぶ</span>
+      </Link>
+    );
   }
-}
-
-/** 最初の話への入口。続きの位置を保存するようになったら、「続きから」に替わる。 */
-function StartCard() {
-  const [{ id, chapter, title }] = LESSONS;
+  const { chapter, number, title } = next.lesson;
+  const { lessons = [], title: chapterTitle } = CHAPTERS[chapter - 1] ?? {};
   return (
-    <Link className={styles.start} to={`/lessons/${id}`} data-chapter={chapter.number}>
-      <span className={styles.chapter}>
-        <span className={styles.icon}>
-          <ComputerIcon />
-        </span>
-        {chapter.number}章　{chapter.title}
+    <LessonLink className={styles.start} lesson={next.lesson}>
+      <span className={parts.label} data-chapter={chapter}>
+        <ChapterBadge chapter={chapter} />
+        <b>
+          {chapter}章　{chapterTitle}
+        </b>
       </span>
-      <span className={styles.title}>{title}</span>
-      <span className={styles.go}>ここから始める</span>
-    </Link>
+      <h2 className={styles.title}>{title}</h2>
+      <span className={styles.bar} aria-hidden="true">
+        {each(lessons, (lesson) => (
+          <span data-passed={lesson.number <= number} />
+        ))}
+      </span>
+      <span className={parts.sub}>
+        {number} / {lessons.length}話
+      </span>
+      <span className={styles.go}>{next.kind === "first" ? "ここから始める" : "続きから"}</span>
+    </LessonLink>
   );
 }
 
-/** S1 概要。残りのカードは、記録ができてから足す。 */
-export function Overview({ session, onOpenLogin }: Props) {
-  const online = useOnline();
-  // 通信できないことは「オフライン」で伝わるので、同じことを2回書かない。
-  const showsSession = session !== "checking" && (online || session !== "unreachable");
-
+function MoyaCard({ study }: { study: Study }) {
+  const lessons = lessonsOf(study.moya);
+  if (lessons.length === 0) return null;
   return (
-    <main className={styles.page}>
-      {!online && <p className={styles.offline}>オフライン</p>}
-      <h1 className={styles.heading}>概要</h1>
-      <StartCard />
-      <div aria-live="polite">
-        {showsSession && (
-          <section className={styles.card} aria-label="ログイン">
-            <SessionStatus session={session} onOpenLogin={onOpenLogin} />
-          </section>
-        )}
+    <Card
+      title="モヤモヤする話"
+      more={
+        <Link className={parts.link} to="/toc">
+          すべて見る
+        </Link>
+      }
+    >
+      <p className={parts.value}>
+        {lessons.length}
+        <small>話</small>
+      </p>
+      <div className={parts.rows}>
+        {lessons.slice(0, 2).map((lesson) => (
+          <LessonRow key={lesson.id} lesson={lesson} study={study} />
+        ))}
       </div>
-    </main>
+    </Card>
+  );
+}
+
+function RecentCard({ study }: { study: Study }) {
+  const [latest] = lessonsOf(recentLessons(study, 1));
+  if (!latest) return null;
+  return (
+    <Card
+      title="最近読んだ話"
+      more={
+        <Link className={parts.link} to="/records">
+          記録を見る
+        </Link>
+      }
+    >
+      <p className={styles.latest}>{latest.title}</p>
+      <p className={parts.sub}>{latest.summary}</p>
+    </Card>
+  );
+}
+
+/** 基本情報と支援士の、次の予定。応用情報は「すべて見る」の先に置く。 */
+function ExamCard() {
+  const state = useExams();
+  if (state === null || state === "failed") return null;
+  return (
+    <Card
+      title="試験日程"
+      more={
+        <Link className={parts.link} to="/exams">
+          すべて見る
+        </Link>
+      }
+    >
+      <div className={parts.rows}>
+        {state.exams.slice(0, 2).map(({ shortName, availability, events: [next] }) => (
+          <div key={shortName} className={styles.exam}>
+            <p className={parts.sub}>
+              {shortName}
+              {!availability && next && `　${next.name}`}
+            </p>
+            <p className={styles.when}>{availability ?? next?.text}</p>
+            {next && (
+              <p className={parts.sub}>{availability ? `${next.name}　${next.text}` : next.note}</p>
+            )}
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+/** S1 概要。見せる話がないカードは、カードごと出さない。 */
+export function Overview() {
+  const study = useStudy();
+  return (
+    <div className={`${parts.page} ${styles.page}`}>
+      <h1 className={parts.heading}>概要</h1>
+      {study && (
+        <>
+          <ContinueCard next={continueFrom(study, LESSONS)} />
+          <MoyaCard study={study} />
+          <div className={styles.progress}>
+            <Card title="章ごとの進み具合">
+              <ChapterProgress study={study} />
+            </Card>
+          </div>
+          <div className={styles.column}>
+            <RecentCard study={study} />
+            <ExamCard />
+          </div>
+        </>
+      )}
+    </div>
   );
 }

@@ -1,0 +1,156 @@
+/* 押す場所を44px以上にするため、狭い画面では4個ずつ2段にする。 */
+.switches {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 8px;
+}
+
+.switches[data-many="true"] {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.switches button {
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--soft);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* 最後に押した場所 */
+.switches button[data-recent="true"] {
+  background: var(--chapter-tint);
+}
+
+.buttons,
+.choices > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+:is(.buttons, .choices, .walk) button {
+  min-width: 44px;
+  min-height: 46px;
+  padding: 4px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--control-border);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.buttons button,
+.choices button {
+  flex: 1 1 auto;
+}
+
+.choices {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend,
+:is(.slider, .text) label {
+  padding: 0 0 4px;
+  color: var(--text-sub);
+  font-size: var(--size-note);
+}
+
+.choices button[aria-pressed="true"] {
+  background: var(--chapter-text);
+  box-shadow: none;
+  color: var(--on-chapter-text);
+}
+
+:is(.buttons, .walk) button[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+}
+
+.slider span {
+  font-weight: 700;
+}
+
+.slider input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.slider input::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--control-border);
+}
+
+.slider input::-webkit-slider-thumb {
+  width: 30px;
+  height: 30px;
+  margin-top: -11px;
+  border: 3px solid var(--card);
+  border-radius: 50%;
+  background: var(--chapter-text);
+  box-shadow: 0 0 0 1.5px var(--chapter-text);
+  appearance: none;
+}
+
+.text input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--control-border);
+  border-radius: 14px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+
+.text {
+  display: grid;
+}
+
+.walk {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+.walk span {
+  color: var(--text-sub);
+  white-space: nowrap;
+}
+
+.walk .main {
+  background: var(--chapter-text);
+  box-shadow: none;
+  color: var(--on-chapter-text);
+}
+
+@container (min-width: 520px) {
+  .switches[data-many="true"] {
+    grid-template-columns: repeat(8, 1fr);
+  }
+}

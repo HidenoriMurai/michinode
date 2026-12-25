@@ -1,26 +1,6 @@
-.page {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: max(24px, env(safe-area-inset-top)) max(var(--page-margin), env(safe-area-inset-right))
-    max(24px, env(safe-area-inset-bottom)) max(var(--page-margin), env(safe-area-inset-left));
-}
-
-.offline {
-  margin: 0;
-  color: var(--text-sub);
-  font-size: var(--size-note);
-}
-
-.heading {
-  margin: 0 0 var(--card-gap);
-  font-size: var(--size-heading);
-  line-height: 1.3;
-}
-
 .start {
   display: grid;
   gap: 10px;
-  margin-bottom: var(--card-gap);
   padding: var(--card-padding);
   border-radius: var(--card-radius);
   background: linear-gradient(160deg, var(--chapter-tint), var(--card) 75%);
@@ -28,30 +8,26 @@
   text-decoration: none;
 }
 
-.chapter {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--chapter-text);
-  font-size: var(--size-note);
-  font-weight: 700;
-}
-
-.icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  background: var(--chapter-fill);
-  color: var(--chapter-icon);
-}
-
 .title {
+  margin: 0;
   font-size: var(--size-title);
-  font-weight: 700;
   line-height: 1.4;
+}
+
+.bar {
+  display: flex;
+  gap: 5px;
+}
+
+.bar span {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--soft);
+}
+
+.bar span[data-passed="true"] {
+  background: var(--chapter-text);
 }
 
 .go {
@@ -64,26 +40,41 @@
   font-weight: 700;
 }
 
-.card {
-  min-height: 62px;
-  padding: var(--card-padding);
-  border-radius: var(--card-radius);
-  background: var(--card);
+.column {
+  display: grid;
+  align-content: start;
+  gap: var(--card-gap);
+  min-width: 0;
 }
 
-.card p {
-  margin: 0;
-}
-
-.action {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
+.latest {
+  font-size: 1.125rem;
   font-weight: 700;
-  cursor: pointer;
+  line-height: 1.5;
+}
+
+.exam {
+  padding: 8px 0;
+}
+
+.when {
+  font-size: var(--size-title);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+@media (min-width: 800px) {
+  /* 見出し、続きから、の下で、左に短いカードを詰め、右に縦に長い進み具合を置く。 */
+  .page {
+    grid-template-rows: auto auto auto 1fr;
+  }
+
+  .start {
+    grid-column: 1 / -1;
+  }
+
+  .progress {
+    grid-row: 3 / span 2;
+    grid-column: 2;
+  }
 }

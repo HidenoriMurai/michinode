@@ -1,4 +1,5 @@
 import { type ApiDependencies, createApi } from "../api/app";
+import { createD1RecordStore } from "./db/record-store";
 import { createD1UserStore } from "./db/user-store";
 
 /** Cloudflareの部品をAPIにつなぐ。 */
@@ -10,6 +11,7 @@ export function handle(
   const api = createApi({
     ...auth,
     users: createD1UserStore(db),
+    records: createD1RecordStore(db),
     now: () => Date.now(),
     createId: () => crypto.randomUUID(),
   });

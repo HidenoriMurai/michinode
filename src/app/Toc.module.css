@@ -1,0 +1,4 @@
+/* 章を指して開いたときに、画面の上の端に付かないようにする。 */
+.chapter {
+  scroll-margin-top: max(12px, env(safe-area-inset-top));
+}
