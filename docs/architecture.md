@@ -33,16 +33,13 @@ flowchart LR
     SW --> UI
   end
   subgraph CF["Cloudflare"]
-    ACC["入口のログイン<br/>Access"]
     FILES["画面と教材のファイル"]
     API["API<br/>Hono"]
     DB["記録<br/>D1"]
-    ACC --> FILES
-    ACC --> API
     API <--> DB
   end
   FILES --> SW
-  UI <-->|同期| ACC
+  UI <-->|ログインと同期| API
 ```
 
 ### 技術スタックと版
@@ -63,10 +60,9 @@ flowchart LR
 | 端末の保存 | IndexedDB（`idb`） | 8.0.4 | |
 | API | Hono | 5.0.5 | |
 | 値の検査 | Zod | 4.6.7 | 受け取った値の形を確かめる |
-| ログインの検査 | `jose` | 6.3.1 | Accessが付ける署名を確かめる。Cloudflareの公式の例と同じもの |
+| ログイン | `jose` | 6.3.1 | ログイン証に署名を付け、確かめる。段階1だけの[鍵の方法](#5-ログインと本人の確認)で使う |
 | 公開先 | Cloudflare Workers | — | 無料プランで使う |
 | サーバーの保存 | Cloudflare D1 | — | SQLiteと同じ書き方のデータベース |
-| ログイン | Cloudflare Access | — | 段階1だけで使う |
 
 開発と検査に使うもの。
 
@@ -77,7 +73,7 @@ flowchart LR
 | 公開とD1の操作 | `cf`（CloudflareのCLI） | 1.4.0 | Cloudflareが新しいプロジェクトに勧めている。設定は `cloudflare.config.ts` に書く |
 | 書き方の検査 | Biome | 2.6.12 | |
 | 計算とAPIの検査 | Vitest | 5.1.2 | Node.jsで動かす |
-| | `@cloudflare/vitest-plugin` | 1.13.2 | D1とAccessの部分を、Workersと同じ環境で検査する。以前の名前は `@cloudflare/vitest-pool-workers` |
+| | `@cloudflare/vitest-plugin` | 1.13.2 | D1とログインの部分を、Workersと同じ環境で検査する。以前の名前は `@cloudflare/vitest-pool-workers` |
 | 画面の検査 | Playwright（`@playwright/test`） | 1.66.1 | |
 | 型の情報 | `@types/react`、`@types/react-dom`、`@types/node` | 19.3.4、19.3.0、26.6.12 | |
 | 機密情報スキャン | gitleaks | 8.30.1 | 使い方は[品質チェック方針](quality/project.md#公開前の検査コマンド) |
@@ -98,7 +94,7 @@ content/        教材と試験日程
 src/core/       図の計算、記録のルール、日程の計算、データの形
 src/app/        画面、動かす図の見た目、端末の保存、同期の実行
 src/api/        APIの処理、同期、保存先とログインの約束。どのサーバーでも動く
-src/worker/     Cloudflare専用。起動、D1の読み書き、Accessの確認
+src/worker/     Cloudflare専用。起動、D1の読み書き、ログインの確認
 migrations/     D1の表の変更履歴
 tests/          api（どのサーバーでも通す）、worker（Cloudflare専用）、config（設定）、e2e（画面）
 ```
@@ -116,7 +112,7 @@ tests/          api（どのサーバーでも通す）、worker（Cloudflare専
 - `api` は、保存先とログインを約束（TypeScriptの型）だけで知る。実際に動く部品と設定値は、起動のときに `worker` が渡す。
 - D1を直接使うのは `src/worker/db`、ログイン方法を知るのは `src/worker/auth` だけにする。サービスを替えるときは、そこだけを直す。
 - `src/worker/auth` は、確かめたログイン方法と相手側のIDだけを `api` の入口に渡す。入口で利用者の番号に置き換え、その先の処理には番号だけを渡す。
-- 画面が知るのは「ログイン中」「ログインしていない」「期限切れ」の3つだけにし、Accessの名前や仕組みを画面に書かない。
+- 画面が知るのは「ログイン中」「ログインしていない」「期限切れ」の3つだけにし、ログインの仕組みを知るのはログイン画面だけにする。
 
 ### 教材
 
@@ -156,10 +152,9 @@ tests/          api（どのサーバーでも通す）、worker（Cloudflare専
 
 ### 控えとログインの両立
 
-端末の控えは、画面を開く通信に先回りして答える。そのままだとログインの画面へ移る通信まで横取りし、期限が切れた後にログインし直せなくなる。次の決まりで防ぐ。
+端末の控えは、画面を開く通信に先回りして答える。APIまで控えから答えると、ログインや同期ができなくなる。次の決まりで防ぐ。
 
 - `/api/` と `/cdn-cgi/` で始まるアドレスには、控えから答えず、必ず通信する。
-- ホーム画面用の設定ファイル（manifest）は、ログインの情報を付けて読み込む（`crossorigin="use-credentials"`）。付けないと、Accessに止められる。
 - 新しい版は待たせておき、アプリを開き直したときに替える。開いている間に自動で読み込み直す設定は使わない。
 
 ### 記録の同期
@@ -206,14 +201,19 @@ sequenceDiagram
 
 ### 段階1の形
 
-- Cloudflare Accessを、Worker全体の前に置く。許可するメールアドレスは1つだけにし、Cloudflareの管理画面で設定する。リポジトリには書かない。
-- ログインの期間は、選べる中で最長の1か月にする。
-- ログイン方法は、まずAccessの標準であるCloudflareアカウントを使う。iPhoneのホーム画面からうまく戻れないときは、メールで届くコードに替える。
-- S9の画面は、Accessが出すログイン画面を使う。
+自分だけが使う間は、**長い鍵を端末ごとに1回入れる**方法にする。無料で済み、作る量がいちばん少ない。本格的に公開するときは、ログインを作り直す。
+
+- 鍵は、手元のコマンドで作る256ビットの乱数にする。人が考えた短い言葉は使わない。推測できない長さなので、重い計算で守る必要がない。
+- 鍵が合ったら、署名を付けたログイン証をCookieで渡す。Cookieは、画面のプログラムから読めず、ほかのサイトから送られず、httpsでだけ送られる設定にする。
+- 期限は30日。アプリを開くたびに延ばす。
+- 署名には、鍵から作った別の値を使う。鍵を作り直すと、すべての端末のログインが無効になる。記録は残る。
+- 鍵の設定がないときや短いときは、すべて断る。
+- 守るのはAPIと記録。画面と教材は、アドレスを知る人なら誰でも開ける。どちらも公開リポジトリにあるため、受け入れる。検索には出ないようにする。
+- 他人がAPIに大量に通信すると、1日の無料枠を使い切られ、翌朝まで同期が止まる恐れがある。請求はなく、読むことは続けられるので、段階1では受け入れる。
 
 ### 手元でのログイン
 
-手元の開発と画面の検査にはAccessがないので、仮の利用者で動かす。まちがって公開しても、ほかの人が入れないようにする。
+手元の開発では、鍵を入れずに済むよう、仮の利用者で動かす。画面の検査は、公開用と同じ入口と、検査のたびに作る鍵で行う。仮の利用者がまちがって公開されても、ほかの人が入れないようにする。
 
 - 入口を分ける。手元は `src/worker/dev.ts`、公開用は `src/worker/index.ts` を使う。
 - 仮の利用者は、`localhost` と `127.0.0.1` 以外のアドレスでは断る。
@@ -221,26 +221,21 @@ sequenceDiagram
 
 ### APIでの確認
 
-- Accessを通ったことを、API側でも確かめる。Accessが付ける `Cf-Access-Jwt-Assertion` の署名、発行元、宛先、期限を `jose` で検査する。1つでも合わないときと、検査に使う設定がないときは断る。
-- 利用者は、アプリの中の番号で区別する。Accessの利用者IDとの対応は、別の表に持つ。メールアドレスは保存しない。
+- 鍵を受け取る `POST /api/login` のほかは、APIの入口で必ずログイン証の署名、発行元、期限を `jose` で検査する。1つでも合わないときは断り、D1に何も書かない。
+- 利用者は、アプリの中の番号で区別する。ログイン方法と相手側のIDとの対応は、別の表に持つ。メールアドレスは集めない。
 - 記録を読み書きする処理は、確認済みの利用者の番号を必ず受け取る。端末から送られた番号は使わない。
 
 ### 期限が切れたとき
 
 期限が切れても、読むことと記録は続けられる。
 
-1. APIへの通信には `X-Requested-With: XMLHttpRequest` を付ける。期限切れのとき、Accessがログイン画面に移す代わりに401を返す。
-2. 401なら「ログインし直すと、記録がそろいます」と出す。記録は端末に残す。
-3. 押すと `/api/login` を画面ごと開く。このアドレスは端末の控えから返さず、必ずAccessを通す。
-4. ログインが終わったら概要に戻り、同期する。
+1. APIが401を返したら「ログインし直すと、記録がそろいます」と出す。記録は端末に残す。
+2. 押すと、ログイン画面を開く。ログインせずに概要へ戻ることもできる。
+3. ログインが終わったら概要に戻り、同期する。
 
-期限切れの間は、アプリの更新も届かない。今の版のまま動かし、ログインの後に更新する。
+### ログインを作り直すとき
 
-### 使えなかったときの代わり
-
-iPhoneのホーム画面から開いたアプリで、このログインがうまく動かない恐れがある。[12章](#12-実装の最初に確かめること)で最初に確かめ、2つのログイン方法のどちらもだめなら、Better Auth をWorkerの中で動かす方式に替える。直すのは `src/worker/auth` と、ログインの画面、期限切れの案内だけで済むようにしておく。
-
-Better Auth を使うときは、**パスワードを使わない方法**（パスキーか、外部のアカウントでのログイン）にする。パスワードを守る計算（標準は scrypt）は重く、Workersの無料枠の1回10ミリ秒を超えたという報告がある。
+本格的に公開するときは、[ログイン方法を替える手順](#ログイン方法を替えるとき)で作り直す。候補のBetter Authを使うときは、**パスワードを使わない方法**（パスキーか、外部のアカウントでのログイン）にする。パスワードを守る計算（標準は scrypt）は重く、Workersの無料枠の1回10ミリ秒を超えたという報告がある。
 
 ## 6. 外部のサービスとの境界
 
@@ -250,14 +245,13 @@ Better Auth を使うときは、**パスワードを使わない方法**（パ�
 
 - Cloudflareは無料プランだけを使う。有料プランや、使った分だけ課金される機能を申し込まない。
 - 有料の外部サービス、解析や監視の道具、独自のアドレスを足さない。
-- 登録の途中でカードを求められたら、無料プランのまま進められるかを確かめる。費用が発生する選択になるときは、進まずに利用者に確認する。
+- カードの登録がいるサービスは使わない。途中で求められたら、進まずに利用者に確認する。
 - 費用がかかる変更は、先に金額を示し、利用者の合意を得る。
 
 | サービス | 無料の範囲 | 超えたとき |
 | --- | --- | --- |
 | Workers | APIは1日10万回。画面と教材のファイルの配信は数に入らない | 翌日の朝9時（日本時間）までエラーになる |
 | D1 | 1日に読み取り500万行、書き込み10万行。1つのデータベースは500MB | 読み書きが止まる。請求はない |
-| Access | 50人 | 段階1は1人なので超えない |
 
 1人で使う量なら、どれも大きく余る。人が増えたときの目安は[11章](#無料の範囲で使える人数の目安)に書く。止まっても、教材と図は端末の控えで使え、記録は端末に残る。
 
@@ -267,15 +261,15 @@ Better Auth を使うときは、**パスワードを使わない方法**（パ�
 | --- | --- | --- |
 | 通信 | 「オフライン」と小さく出す | 読む、図を動かす、言葉を引く、記録 |
 | WorkersのAPI、D1 | 同期が止まる。記録は端末に残る | 同上 |
-| Accessの期限 | ログインし直す案内を出す | 同上 |
+| ログインの期限切れ | ログインし直す案内を出す | 同上 |
 
 ### APIの一覧
 
 | API | 役割 |
 | --- | --- |
 | `POST /api/sync` | 記録を送り、変わったものを受け取る。サーバーの時刻も返す |
-| `GET /api/login` | ログインし直した後、概要に戻す |
-| `GET /api/session` | ログイン中かどうかを返す。同期ができて不要になれば消す |
+| `POST /api/login` | 鍵を受け取り、合っていればログイン証を渡す |
+| `GET /api/session` | ログイン中かどうかを返し、期限を延ばす |
 
 - 受け取った値は、すべてZodで検査する。話の記号は教材にあるものだけを受け付け、送れる件数と文字数に上限を付ける。1人が送れる回数の上限は、段階2の前に、利用者の番号を確かめた直後の1か所に足す。
 - 端末に残った古い版のアプリからも使えるよう、送る形を変えるときは、1つ前の形も受け付ける。
@@ -325,7 +319,7 @@ Better Auth を使うときは、**パスワードを使わない方法**（パ�
 
 ## 8. 安全のための決まり
 
-- **秘密の値**：Accessの設定値は、WorkersのSecretsに置く。手元では仮の利用者で動かすため、値はいらない。読み取るのは `src/worker` の起動部分だけにする。
+- **秘密の値**：ログインの鍵は、WorkersのSecretsに置く。手元では仮の利用者で動かすため、値はいらない。読み取るのは `src/worker` の起動部分だけにする。
 - **画面**：外部のスクリプト、字体、画像、解析ツールを読み込まない。CSPで、自分の場所以外との通信を止める。
 - **表示**：利用者が入れた文字を、HTMLとして扱わない。
 - **ほかのサイトからの操作**：APIは、同じ場所からの通信で、決めたヘッダーが付いたものだけを受け付ける。
@@ -339,11 +333,13 @@ Better Auth を使うときは、**パスワードを使わない方法**（パ�
 
 | 入れないもの | 置き場所 |
 | --- | --- |
-| D1とアカウントのID | Git管理外。渡し方は[まだ決まっていない](#まだ決まっていないこと) |
-| Accessのチーム名と宛先の値 | WorkersのSecrets |
-| 許可するメールアドレス、公開先のアドレス | Cloudflareの管理画面 |
+| D1のID | Git管理外の `.env.<環境>.local` |
+| ログインの鍵 | WorkersのSecrets、Git管理外の `.env.<環境>.secrets`、自分のパスワード管理アプリ |
+| アカウントのID、公開先のアドレス | Cloudflareの管理画面 |
 
 - `cloudflare.config.ts` には、D1の呼び名（`name`）と、手元だけで使う仮のIDだけを書く。
+- D1のIDは、`cloudflare.config.ts` がビルドのときに `.env.<環境>.local` から読む。IDが入るのはWorkerの設定だけで、画面のファイルには入らない。
+- IDと鍵は、別のファイルに分ける。まとめると、IDまでSecretsとして送られる。
 - 公開のコマンドには `--no-provision` を付ける。付けないと、IDがないときに新しいD1が作られ、記録が空に見える。
 - `cloudflare.config.ts` にD1やアカウントのIDが入ったら、`pnpm test` で止める。
 - `.env*`、`.dev.vars*`、`.cloudflare/` はGitに入れない。
@@ -356,7 +352,7 @@ Better Auth を使うときは、**パスワードを使わない方法**（パ�
 | `core` | Vitest | 図の計算、記録の比べ方、時計のずれ、消した記録が戻らないこと、日程の日数 |
 | `content` | Vitest | [教材](#教材)の自動検査 |
 | `api` | Vitest（Node.js） | 本人でなければ断ること、他人の記録に触れないこと、同期 |
-| `worker` | Vitest（Workers用の実行環境） | Accessの署名の検査、D1の読み書き、`api` とつないだ同期 |
+| `worker` | Vitest（Workers用の実行環境） | ログインの検査、D1の読み書き、`api` とつないだ同期 |
 | 画面 | Playwright（ChromiumとWebKit） | 主な流れ、オフライン、明暗、キーボード、読み上げ用の名前 |
 | 実機 | 手で確認 | iPhoneのSafariとホーム画面、PCのブラウザ |
 
@@ -374,12 +370,28 @@ Better Auth を使うときは、**パスワードを使わない方法**（パ�
 | 確認用 | iPhoneの実機での確認 | 確認用のD1 |
 | 本番 | 毎日の学習 | 本番のD1 |
 
-- 確認用と本番は、別のWorker、別のD1、別の秘密の値にする。どちらもAccessで守る。
+- 確認用と本番は、別のWorker、別のD1、別の鍵にする。
 - 公開は、手元のコマンドで行う。GitHubからの自動の公開は、段階1では使わない。
 - 確認用にも本番にも、出す前に毎回、利用者の承認と、[リリース確認表](operations/release-checklist.md)の機密情報スキャンとSASTを済ませる。
 - 本番には、`main` に入った内容だけを出す。確認用には、作業中のブランチから直接出してよい。確認用だけの長く残すブランチは作らない。
 - アドレスは、段階1ではCloudflareが付けるものを使う。後で独自のアドレスに変えるときは、ホーム画面への追加をやり直す。記録はサーバーから戻る。
 - 順番は、D1の変更、Workerの公開、実機での最小の確認とする。
+
+### 確認用への公開
+
+最初の1回だけ、準備がいる。鍵とIDは画面に出さず、チャットにも貼らない。
+
+1. `pnpm exec cf auth login` で、Cloudflareの無料のアカウントにログインする。
+2. `pnpm key:staging` で鍵を作り、`.env.staging.secrets` からパスワード管理アプリに写す。
+3. 確認用のD1（`michinode-staging`）を作り、IDを `.env.staging.local` に `MICHINODE_D1_ID=` の形で書く。
+
+毎回の公開は、承認と検査の後に次の順で行う。
+
+1. `pnpm db:staging` で、D1の表を新しくする。
+2. `pnpm deploy:staging` で公開する。IDや鍵がないとき、手元用の仮の利用者が入っているとき、別の環境用に組み立てたファイルのときは止まる。
+3. ログインしていない通信をAPIが断ることを確かめる。通ったら、すぐに公開を止める。
+
+鍵を作り直すときは、`.env.staging.secrets` を消してから `pnpm key:staging` を実行し、公開し直す。
 
 ### 戻し方
 
@@ -399,7 +411,7 @@ Better Auth を使うときは、**パスワードを使わない方法**（パ�
 
 | 後で変わること | 直す場所 | 直さずに済むもの | 今守る決まり |
 | --- | --- | --- | --- |
-| ログイン方法 | `src/worker/auth`、ログインの画面 | 記録、同期、教材 | 利用者の番号だけを渡す（3章） |
+| ログイン方法 | `src/worker/auth`、APIの `/api/login`、ログインの画面 | 記録、同期、教材 | 利用者の番号だけを渡す（3章） |
 | 利用者が増える | `users` と `identities` の行が増えるだけ | 表の形、同期 | 記録は必ず利用者の番号で分ける（7章） |
 | アカウントの削除、記録の持ち出し | APIと画面を足す | 表の形 | 番号1つで、その人のデータをすべてたどれる（7章） |
 | 対象の試験 | 試験の定義と、話の「対象」 | 画面、記録 | 対象は試験の一覧で持つ（3章） |
@@ -418,9 +430,9 @@ Better Auth を使うときは、**パスワードを使わない方法**（パ�
 | 画面のファイルの配信 | Workers | S3とCloudFront | 配信の設定を作る。CSPなどのヘッダーと、`/api/` の振り分けを同じにする |
 | API | HonoをWorkersで動かす | HonoをNode.jsで動かす（ECS、Lambdaなど） | 起動部分を作る |
 | 記録 | D1 | RDSのPostgreSQL | 保存先の部品と表を作り、データを移す |
-| ログイン | Access | Better Auth、Cognito | [ログイン方法を替える](#ログイン方法を替えるとき) |
+| ログイン | 長い鍵 | Better Auth、Cognito | [ログイン方法を替える](#ログイン方法を替えるとき) |
 | 秘密の値 | WorkersのSecrets | Secrets Managerなど | 起動部分で読み取る |
-| 端末の控えの例外 | `/cdn-cgi/` | なし | Access用の例外を外す |
+| 端末の控えの例外 | `/cdn-cgi/` | なし | Cloudflare用の例外を外す |
 
 進め方は次のとおり。
 
@@ -436,15 +448,15 @@ Better Auth を使うときは、**パスワードを使わない方法**（パ�
 
 1. 新しいログインを `src/worker/auth` に足す。Better Authを使う場合、その表はログインのためだけに使い、記録の表とは直接つながない。
 2. 自分が新しい方法でログインした後、相手側のIDと今の利用者の番号を結ぶ行を、`identities` に1つ足す。記録は動かさない。
-3. 記録がそろっていることを確かめてから、Accessを外す。
+3. 記録がそろっていることを確かめてから、鍵でのログインを外す。
 
 ### 段階2に進む前に決めること
 
 | 決めること | 今の状態 |
 | --- | --- |
 | 公開先 | AWSなどに移す見込み。構成と費用は決めていない |
-| 登録とログインの方法 | 候補はBetter Auth。Accessの無料枠は50人までで、新しい人が自分で登録する使い方には向かない |
-| ログインしなくても教材を読めるようにするか | 今は、教材も含めて全体をログインの後ろに置いている |
+| 登録とログインの方法 | 候補はBetter Auth。今の鍵の方法は自分だけのもので、人ごとの登録ができないため作り直す |
+| ログインしなくても教材を読めるようにするか | 今は、初めての端末ではログイン画面だけを出す。教材のファイルは守っていない |
 | 独自のアドレス | 今はCloudflareが付けるもの。替えると、端末に残る未送信の記録と、ホーム画面への追加が引き継がれない。先に同期し、人を招く前に、公開先と一緒に替える。年額の費用がかかる |
 | アカウントの削除 | 消した後も、D1の復元用の控えには最大7日残る。プライバシーの説明に書く |
 | 控え | 今は7日前まで。それより長い控えの取り方を決める |
@@ -478,10 +490,10 @@ App Storeは、Webサイトを包んだだけのアプリを認めていない�
 
 | 確かめること | だめなとき |
 | --- | --- |
-| ホーム画面のアプリで、ログインを終えて戻れる | ログイン方法をメールのコードに替える。それもだめならBetter Authに替える |
+| ホーム画面のアプリで鍵を入れてログインでき、開き直しても続く | ログイン証の持ち方を見直す |
 | 機内モードで開き、読めて、図が動く | 控えの作り方を見直す |
 | オフラインの記録が、つながった後にPCにも出る | 同期のきっかけを見直す |
-| ログインの期限が切れても読め（管理画面でログインを無効にして試す）、ログインし直すと記録と更新が届く | Better Authに替える |
+| ログインの期限が切れても読め（鍵を作り直して試す）、ログインし直すと記録が届く | 期限切れの扱いを見直す |
 | APIの計算時間が、無料枠の1回10ミリ秒に収まる | 処理を軽くする。無理なら、費用をかけるかどうかを利用者に確認する |
 
 ## 13. 質問の機能を足すとき
@@ -590,6 +602,7 @@ sequenceDiagram
 | 一般公開するときはAWSなどに移す見込みで作る。段階1はCloudflareのまま | 段階1からAWSで作る、Cloudflareのまま広げる | 利用者の見込み。段階1は0円で運用する。移すかどうかは段階2の前に確定する |
 | Cloudflareの道具は `cf` を使う | Wranglerと、Viteのプラグインの1つ前の系列 | 今のViteのプラグイン（2系）は `cloudflare.config.ts` だけを読み、Wranglerでは手元のD1の準備も公開もできなかった |
 | PRごとの検査に、GitHub Actionsを使う | 手元だけで検査する | 公開リポジトリなら無料。AWSに移しても使える |
+| 段階1のログインは、長い鍵を端末ごとに入れる。本格的に公開するときに作り直す | Access、パスキー、GitHubでのログイン、Better Auth | Accessは無料プランでもカードの登録がいる。無料でできる範囲にとどめる |
 | 開発にDockerを使わず、pnpmでNode.jsの版を固定する | Docker、MacのNode.jsを更新する | Macに影響を出さずに版をそろえられ、準備が少ない |
 
 ### AIが提案し、人が採用したこと
@@ -597,7 +610,7 @@ sequenceDiagram
 | 判断 | 選ばなかった案 | 理由 | 見直すとき |
 | --- | --- | --- | --- |
 | 記録の保存先はD1 | Neon | Workerと同じ場所で管理できる。文字だけの記録には十分 | 複雑な集計がいるとき |
-| 段階1のログインはAccess | Better Auth | ログイン画面と登録の処理を作らずに済む | 12章の確認でだめなとき、段階2の前 |
+| 段階1のログインはAccess | Better Auth | ログイン画面と登録の処理を作らずに済む | 同じ日に取りやめた。無料プランでもカードの登録がいると分かり、鍵の方法に替えた |
 | 記録は1つの表に種類を付けて入れる | 種類ごとに表を分ける | 同期の処理が1つで済む | 種類ごとの検索が増えたとき |
 | 公開は手元のコマンド | GitHubからの自動公開 | 出すのは自分だけ。毎回の承認を守りやすい | 段階2の前 |
 | APIの処理を `src/api` に分け、Node.jsでも検査する | `src/worker` に全部入れる | 公開先を移すとき、起動、保存先、ログインだけを作り直せば済む | 公開先を決めたとき |
@@ -606,7 +619,6 @@ sequenceDiagram
 
 ### まだ決まっていないこと
 
-- **D1のIDの渡し方**：公開のときに、Git管理外のファイルか環境変数から渡す。確認用の環境を作るときに試して決める。
 - **質問の機能**（[U4](requirements/README.md#5-未決定事項)）：いつ足すか、モデル、上限の金額。13章の値は案で、足すときに決める。
 
 ## 15. この文書を直すとき
@@ -625,7 +637,6 @@ sequenceDiagram
 | Workersの無料枠と制限 | [料金](https://developers.cloudflare.com/workers/platform/pricing/)、[制限](https://developers.cloudflare.com/workers/platform/limits/) |
 | 画面の配信とAPIの分け方 | [Workerを先に動かす設定](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/) |
 | D1の料金、制限、復元 | [料金](https://developers.cloudflare.com/d1/platform/pricing/)、[制限](https://developers.cloudflare.com/d1/platform/limits/)、[表の変更](https://developers.cloudflare.com/d1/reference/migrations/) |
-| Accessの設定と検査 | [Workerへの設定](https://developers.cloudflare.com/workers/configuration/cloudflare-access/)、[署名の検査](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/)、[ログインの期間](https://developers.cloudflare.com/cloudflare-one/access-controls/access-settings/session-management/)、[標準のログイン方法](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/) |
 | 環境、版ごとのURL、戻し方 | [環境（モード）](https://developers.cloudflare.com/cf/projects/#modes)、[版ごとのURL](https://developers.cloudflare.com/workers/configuration/previews/)、[戻し方](https://developers.cloudflare.com/workers/configuration/versions-and-deployments/rollbacks/) |
 | `cf` と設定ファイル | [Wranglerとの違い](https://developers.cloudflare.com/cf/wrangler/)、[設定](https://developers.cloudflare.com/cf/projects/cloudflare-config/)、[公開](https://developers.cloudflare.com/cf/projects/#deploy) |
 | Workersのテスト | [Vitestとの連携](https://developers.cloudflare.com/workers/testing/vitest-integration/write-your-first-test/) |
@@ -636,7 +647,7 @@ sequenceDiagram
 | Better Authのパスワードの計算 | [メールとパスワード](https://www.better-auth.com/docs/authentication/email-password) |
 | GitHub Actionsの料金 | [料金](https://docs.github.com/en/billing/managing-billing-for-your-products/about-billing-for-github-actions) |
 | 秘密の値とログ | [Secrets](https://developers.cloudflare.com/workers/configuration/secrets/)、[ログ](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) |
-| Accessの無料プラン | [料金](https://www.cloudflare.com/plans/zero-trust-services/) |
+| Accessの無料プランとカードの登録 | [始め方](https://developers.cloudflare.com/cloudflare-one/setup/) |
 | Claudeの料金、上限、プランの利用枠 | [料金](https://platform.claude.com/docs/en/about-claude/pricing)、[上限](https://platform.claude.com/docs/en/api/rate-limits)、[利用枠](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers) |
 | Safariの保存の制限 | [WebKitの説明](https://webkit.org/tracking-prevention/) |
 | App Storeの審査 | [審査のガイドライン](https://developer.apple.com/app-store/review/guidelines/) |

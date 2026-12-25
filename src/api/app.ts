@@ -1,9 +1,12 @@
 import { Hono } from "hono";
-import type { SessionResponse } from "../core/session";
-import type { Authenticate, UserId, UserStore } from "./ports";
+import { bodyLimit } from "hono/body-limit";
+import { loginRequestSchema, type SessionResponse } from "../core/session";
+import type { Authenticate, KeyLogin, UserId, UserStore } from "./ports";
 
 export type ApiDependencies = {
   authenticate: Authenticate;
+  /** 鍵でのログイン。手元の開発のように、いつもログイン中なら渡さない。 */
+  login?: KeyLogin;
   users: UserStore;
   /** 今の時刻。世界標準時のミリ秒 */
   now: () => number;
@@ -13,9 +16,13 @@ export type ApiDependencies = {
 
 type ApiEnv = { Variables: { userId: UserId } };
 
-const LOGIN_PATH = "/api/login";
+/** 鍵を送るだけなので、大きな内容は読まずに断る。 */
+const limitBody = bodyLimit({
+  maxSize: 1024,
+  onError: (c) => c.json({ error: "too_large" }, 413),
+});
 
-/** ほかのサイトから送られた通信かどうか。ログインの画面移動だけは、この確認をしない。 */
+/** 自分の画面から送られた通信かどうか。 */
 function isFromOwnPage(request: Request): boolean {
   if (request.headers.get("X-Requested-With") !== "XMLHttpRequest") return false;
   const site = request.headers.get("Sec-Fetch-Site");
@@ -32,9 +39,23 @@ export function createApi(deps: ApiDependencies): Hono<ApiEnv> {
   });
 
   app.use("/api/*", async (c, next) => {
-    if (c.req.path !== LOGIN_PATH && !isFromOwnPage(c.req.raw)) {
-      return c.json({ error: "forbidden" }, 403);
-    }
+    if (!isFromOwnPage(c.req.raw)) return c.json({ error: "forbidden" }, 403);
+    return next();
+  });
+
+  const { login } = deps;
+  if (login) {
+    app.post("/api/login", limitBody, async (c) => {
+      const body = loginRequestSchema.safeParse(await c.req.json().catch(() => null));
+      const cookie = body.success ? await login.signIn(body.data.key) : null;
+      if (!cookie) return c.json({ error: "unauthorized" }, 401);
+      c.header("Set-Cookie", cookie);
+      return c.json({ status: "signed-in" } satisfies SessionResponse);
+    });
+  }
+
+  // ここから下は、ログインしていないと使えない。
+  app.use("/api/*", async (c, next) => {
     const identity = await deps.authenticate(c.req.raw);
     if (!identity) return c.json({ error: "unauthorized" }, 401);
 
@@ -47,12 +68,11 @@ export function createApi(deps: ApiDependencies): Hono<ApiEnv> {
     return next();
   });
 
-  app.get("/api/session", (c) => {
+  app.get("/api/session", async (c) => {
+    const cookie = await login?.renew();
+    if (cookie) c.header("Set-Cookie", cookie);
     return c.json({ status: "signed-in" } satisfies SessionResponse);
   });
-
-  // ログインが終わった後に、概要へ戻す。
-  app.get(LOGIN_PATH, (c) => c.redirect("/", 302));
 
   app.notFound((c) => c.json({ error: "not_found" }, 404));
 

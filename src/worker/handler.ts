@@ -1,15 +1,14 @@
-import { createApi } from "../api/app";
-import type { Authenticate } from "../api/ports";
+import { type ApiDependencies, createApi } from "../api/app";
 import { createD1UserStore } from "./db/user-store";
 
 /** Cloudflareの部品をAPIにつなぐ。 */
 export function handle(
   request: Request,
   db: D1Database,
-  authenticate: Authenticate,
+  auth: Pick<ApiDependencies, "authenticate" | "login">,
 ): Response | Promise<Response> {
   const api = createApi({
-    authenticate,
+    ...auth,
     users: createD1UserStore(db),
     now: () => Date.now(),
     createId: () => crypto.randomUUID(),

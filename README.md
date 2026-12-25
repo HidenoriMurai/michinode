@@ -40,7 +40,7 @@ Claudeへの質問は、費用がかかるため最初は入れず、後で足�
 | 画面 | React、TypeScript、Vite |
 | API | Hono |
 | 公開先と保存先（段階1） | Cloudflare Workers、D1 |
-| ログイン | Cloudflare Access（段階1だけ） |
+| ログイン | 長い鍵を端末ごとに1回入れる（段階1だけ） |
 | オフライン | Service Worker、IndexedDB |
 | 検査 | Biome、Vitest、Playwright |
 

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApi } from "../../src/api/app";
-import type { Authenticate } from "../../src/api/ports";
+import type { Authenticate, KeyLogin } from "../../src/api/ports";
 import { sessionResponseSchema } from "../../src/core/session";
 import { createMemoryUserStore } from "../support/memory-user-store";
 import { describeUserStoreContract } from "../support/user-store-contract";
@@ -11,18 +11,21 @@ const OWN_PAGE = { "X-Requested-With": "XMLHttpRequest", "Sec-Fetch-Site": "same
 const signedIn: Authenticate = async () => ({ provider: "test", subject: "alice" });
 const signedOut: Authenticate = async () => null;
 
-function setUp(authenticate: Authenticate) {
+function setUp(authenticate: Authenticate, login?: KeyLogin) {
   const users = createMemoryUserStore();
   let next = 0;
   const api = createApi({
     authenticate,
+    ...(login && { login }),
     users,
     now: () => 1_000,
     createId: () => `user-${++next}`,
   });
   const get = (path: string, headers: Record<string, string> = OWN_PAGE) =>
     api.fetch(new Request(`https://example.test${path}`, { headers }));
-  return { get, users };
+  const post = (path: string, body: string, headers: Record<string, string> = OWN_PAGE) =>
+    api.fetch(new Request(`https://example.test${path}`, { method: "POST", headers, body }));
+  return { get, post, users };
 }
 
 afterEach(() => vi.restoreAllMocks());
@@ -76,17 +79,41 @@ describe("ほかのサイトからの通信", () => {
   });
 });
 
-describe("GET /api/login", () => {
-  it("ログインしていれば、概要に戻す", async () => {
-    const response = await setUp(signedIn).get("/api/login", {});
-    expect(response.status).toBe(302);
-    expect(response.headers.get("Location")).toBe("/");
+describe("POST /api/login", () => {
+  const login: KeyLogin = {
+    signIn: async (key) => (key === "right" ? "session=new" : null),
+    renew: async () => "session=renewed",
+  };
+  const body = JSON.stringify({ key: "right" });
+
+  it("鍵が合えば、ログイン証を渡す", async () => {
+    const response = await setUp(signedOut, login).post("/api/login", body);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Set-Cookie")).toBe("session=new");
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
   });
 
-  it("ログインしていなければ断る", async () => {
-    const { get, users } = setUp(signedOut);
-    expect((await get("/api/login", {})).status).toBe(401);
-    expect(users.count()).toBe(0);
+  it.each([
+    ["鍵が違う", JSON.stringify({ key: "wrong" })],
+    ["鍵がない", "{}"],
+    ["形が壊れている", "{"],
+  ])("%sなら断る", async (_, broken) => {
+    const response = await setUp(signedOut, login).post("/api/login", broken);
+    expect(response.status).toBe(401);
+    expect(response.headers.get("Set-Cookie")).toBeNull();
+  });
+
+  it("ほかのサイトから送られたら、鍵が合っていても断る", async () => {
+    const response = await setUp(signedOut, login).post("/api/login", body, {});
+    expect(response.status).toBe(403);
+    expect(response.headers.get("Set-Cookie")).toBeNull();
+  });
+
+  it("ログイン中に開いたときだけ、期限を延ばす", async () => {
+    const opened = await setUp(signedIn, login).get("/api/session");
+    expect(opened.headers.get("Set-Cookie")).toBe("session=renewed");
+    const refused = await setUp(signedOut, login).get("/api/session");
+    expect(refused.headers.get("Set-Cookie")).toBeNull();
   });
 });
 

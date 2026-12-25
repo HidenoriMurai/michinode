@@ -1,29 +1,25 @@
 import styles from "./Overview.module.css";
 import { useOnline } from "./online";
-import { type SessionState, useSession } from "./session";
+import type { SessionState } from "./session";
 
-const LOGIN_URL = "/api/login";
+type Props = {
+  session: Exclude<SessionState, "signed-out">;
+  onOpenLogin: () => void;
+};
 
-function SessionStatus({ state }: { state: Exclude<SessionState, "checking"> }) {
-  switch (state) {
+function SessionStatus({ session, onOpenLogin }: Props) {
+  switch (session) {
+    case "checking":
+      return null;
     case "signed-in":
       return <p>ログイン中</p>;
-    case "signed-out":
-      return (
-        <>
-          <p>ログインしていません</p>
-          <a className={styles.action} href={LOGIN_URL}>
-            ログインする
-          </a>
-        </>
-      );
     case "expired":
       return (
         <>
           <p>ログインし直すと、記録がそろいます</p>
-          <a className={styles.action} href={LOGIN_URL}>
+          <button className={styles.action} type="button" onClick={onOpenLogin}>
             ログインし直す
-          </a>
+          </button>
         </>
       );
     case "unreachable":
@@ -32,8 +28,7 @@ function SessionStatus({ state }: { state: Exclude<SessionState, "checking"> }) 
 }
 
 /** S1 概要。カードは、教材と記録ができてから足す。 */
-export function Overview() {
-  const session = useSession();
+export function Overview({ session, onOpenLogin }: Props) {
   const online = useOnline();
   // 通信できないことは「オフライン」で伝わるので、同じことを2回書かない。
   const showsSession = session !== "checking" && (online || session !== "unreachable");
@@ -45,7 +40,7 @@ export function Overview() {
       <div aria-live="polite">
         {showsSession && (
           <section className={styles.card} aria-label="ログイン">
-            <SessionStatus state={session} />
+            <SessionStatus session={session} onOpenLogin={onOpenLogin} />
           </section>
         )}
       </div>

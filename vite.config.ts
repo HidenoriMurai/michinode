@@ -12,8 +12,6 @@ export default defineConfig(({ mode }) => ({
       // 新しい版は待たせておき、アプリを開き直したときに替える。
       registerType: "prompt",
       injectRegister: false,
-      // Accessの後ろでも読めるよう、ログインの情報を付けて読み込む。
-      useCredentials: true,
       manifest: {
         name: "michinode",
         short_name: "michinode",
@@ -32,7 +30,7 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,webmanifest}"],
         navigateFallback: "/index.html",
-        // APIとAccessのアドレスには、控えから答えない。
+        // APIと、Cloudflareが使うアドレスには、控えから答えない。
         navigateFallbackDenylist: [/^\/api\//, /^\/cdn-cgi\//],
       },
     }),

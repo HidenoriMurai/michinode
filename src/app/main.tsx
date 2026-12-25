@@ -1,7 +1,7 @@
 import { registerSW } from "virtual:pwa-register";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { Overview } from "./Overview";
+import { App } from "./App";
 import "./theme.css";
 
 // 新しい版は待たせておき、開き直したときに替える。読んでいる途中では切り替えない。
@@ -12,6 +12,6 @@ if (!root) throw new Error("root element is missing");
 
 createRoot(root).render(
   <StrictMode>
-    <Overview />
+    <App />
   </StrictMode>,
 );
