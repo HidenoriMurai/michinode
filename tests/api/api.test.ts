@@ -153,6 +153,20 @@ describe("POST /api/sync", () => {
     expect(cleared).toMatchObject({ resetAt: NOW, records: [] });
   });
 
+  it("消した後に読んだ記録は、どちらの日時が先に進んでいても残る", async () => {
+    const minute = 60_000;
+    for (const [resetAt, at] of [
+      [NOW + 60 * minute, NOW + 61 * minute],
+      [NOW + 4 * minute, NOW + 30 * minute],
+      [NOW - minute, NOW + 30 * minute],
+    ] as const) {
+      const { post } = setUp(signedIn);
+      const saved = await (await post("/api/sync", body([record("bit", at)], resetAt))).json();
+      expect(saved).toMatchObject({ records: [{ item: "bit", at: NOW }] });
+      expect(saved.resetAt).toBeLessThan(NOW);
+    }
+  });
+
   it("教材にない話の記録は、受け取らずに外す", async () => {
     const response = await setUp(signedIn).post(
       "/api/sync",

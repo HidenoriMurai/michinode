@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { LESSONS } from "../../content";
+import type { SyncRequest } from "../../src/core/records";
 import {
   button,
   card,
@@ -7,6 +8,7 @@ import {
   dot,
   overflow,
   readThrough,
+  replaceSync,
   screenTitle,
   signIn,
   tab,
@@ -84,6 +86,45 @@ test("記録を見て、確かめてから消せる", async ({ page }) => {
   await expect(button(page, "記録を消す")).toBeHidden();
   await page.reload();
   await expect(card(page, "章ごとの進み具合")).toContainText("0 / 12話");
+});
+
+test.describe("サーバーが、端末の先の日時を直したとき", () => {
+  test.use({ syncs: true });
+
+  test("直した日時が端末に残り、開き直しても送り直さない", async ({ page }) => {
+    // 時計が1時間進んだ端末。最初の同期の前に記録を消し、その後に読む。
+    const requests: SyncRequest[] = [];
+    let isOnline = false;
+    let resetAt = 0;
+    await replaceSync(page, (request) => {
+      if (!isOnline) return null;
+      requests.push(request);
+      const now = Date.now() - 60 * 60 * 1000;
+      if (request.resetAt > 0) resetAt = now - 1;
+      const records = request.records.map((record) => ({ ...record, at: now }));
+      return { seq: 1, now, resetAt, records };
+    });
+    await signIn(page);
+    await readThrough(page, "bit");
+    await page.goto("/records");
+    await button(page, "記録を消す").click();
+    await button(page, "消す").click();
+    await expect(button(page, "記録を消す")).toBeHidden();
+    await readThrough(page, "hex");
+    await page.goto("/records");
+    await expect(page.getByText("つながったら反映します")).toBeVisible();
+
+    isOnline = true;
+    await comeBack(page);
+    await expect(page.getByText("保存済み", { exact: true })).toBeVisible();
+    expect(requests.at(-1)?.records.length).toBeGreaterThan(0);
+
+    requests.length = 0;
+    await page.reload();
+    await expect(card(page, "最近読んだ話")).toContainText("16進数は、人間のための略記");
+    await expect.poll(() => requests.length).toBeGreaterThan(0);
+    expect(requests[0]).toMatchObject({ records: [], resetAt: 0 });
+  });
 });
 
 test.describe("試験日程", () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   applyResponse,
   continueFrom,
-  fixTime,
+  fixTimes,
   keyOf,
   type LocalRecord,
   recentLessons,
@@ -148,10 +148,28 @@ describe("サーバーの返事の反映", () => {
 describe("日時の直し", () => {
   const minute = 60_000;
 
+  const now = 10 * minute;
+  /** 直した後の、記録の日時と、消した日時 */
+  const fix = (times: readonly number[], resetAt = 0) => {
+    const fixed = fixTimes({ records: times.map((at, i) => read(`x${i}`, at)), resetAt }, now);
+    return [fixed.records.map(({ at }) => at), fixed.resetAt];
+  };
+
   it("5分以上先の日時だけを、サーバーの今に直す", () => {
-    expect(fixTime(1000 + 5 * minute, 1000)).toBe(1000);
-    expect(fixTime(1000 + 5 * minute - 1, 1000)).toBe(1000 + 5 * minute - 1);
-    expect(fixTime(1, 1000)).toBe(1);
+    expect(fix([now + 5 * minute])).toEqual([[now], 0]);
+    expect(fix([now + 5 * minute - 1])).toEqual([[now + 5 * minute - 1], 0]);
+    expect(fix([1])).toEqual([[1], 0]);
+    expect(fix([], now + 5 * minute)).toEqual([[], now]);
+  });
+
+  it("消した日時は、その後の記録より前のままにする", () => {
+    expect(fix([now + 7 * minute], now + 6 * minute)).toEqual([[now], now - 1]);
+    expect(fix([now + 7 * minute], now + minute)).toEqual([[now], now - 1]);
+    expect(fix([now + 7 * minute, 5], 3)).toEqual([[now, 5], 3]);
+  });
+
+  it("消す前の記録は、直しても戻らない", () => {
+    expect(fix([now + 6 * minute, 5], now + 6 * minute)).toEqual([[], now]);
   });
 });
 

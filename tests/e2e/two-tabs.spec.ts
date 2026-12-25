@@ -72,11 +72,12 @@ test("片方のタブに届いた古い記録で、もう片方のまだ送っ�
   await dot(page, 3).click();
   await expect(dot(page, 3)).toHaveAttribute("aria-current", "step");
 
-  reply = () =>
-    answer([
-      { kind: "position", item: "logic", value: 0, at: 1 },
-      { kind: "last", item: "last", value: { lesson: "logic", frame: 0 }, at: 1 },
-    ]);
+  const old: SyncResponse["records"] = [
+    { kind: "position", item: "logic", value: 0, at: 1 },
+    { kind: "last", item: "last", value: { lesson: "logic", frame: 0 }, at: 1 },
+  ];
+  // サーバーは、送られた記録のほうが新しければ、それを返す。
+  reply = ({ records }) => answer(records.length > 0 ? records : old);
   await other.evaluate(() => window.dispatchEvent(new Event("online")));
   await expect(other.getByRole("link", { name: "続きから" })).toBeVisible();
   await other.goto("/toc");

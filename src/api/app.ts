@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { OUTLINE } from "../../content/outline";
-import { fixTime, type SyncResponse, syncRequestSchema } from "../core/records";
+import { fixTimes, type SyncResponse, syncRequestSchema } from "../core/records";
 import { loginRequestSchema, type SessionResponse } from "../core/session";
 import type { Authenticate, KeyLogin, RecordStore, UserId, UserStore } from "./ports";
 
@@ -87,14 +87,14 @@ export function createApi(deps: ApiDependencies): Hono<ApiEnv> {
     if (!body.success) return c.json({ error: "bad_request" }, 400);
 
     const now = deps.now();
-    const { since, records, resetAt } = body.data;
+    const { since, resetAt } = body.data;
+    // 教材にない話は受け取らない。古い版のアプリから届くことがあるので、断らずに外す。
+    const records = body.data.records.filter(
+      ({ kind, item }) => kind === "last" || lessonIds.has(item),
+    );
     const saved = await deps.records.sync(c.get("userId"), {
       since,
-      resetAt: fixTime(resetAt, now),
-      records: records
-        // 教材にない話は受け取らない。古い版のアプリから届くことがあるので、断らずに外す。
-        .filter(({ kind, item }) => kind === "last" || lessonIds.has(item))
-        .map((record) => ({ ...record, at: fixTime(record.at, now) })),
+      ...fixTimes({ records, resetAt }, now),
     });
     return c.json({ ...saved, now } satisfies SyncResponse);
   });

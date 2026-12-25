@@ -67,9 +67,21 @@ export function isNewer(next: { at: number }, current: { at: number } | undefine
 
 const MAX_AHEAD = 5 * 60 * 1000;
 
-/** 先の日時を、サーバーの今に直す。未来の日時が、後の記録に勝ち続けるのを防ぐ。 */
-export function fixTime(at: number, now: number): number {
-  return at >= now + MAX_AHEAD ? now : at;
+/**
+ * 5分以上先の日時が届いたら、先の日時をサーバーの今に直す。未来の日時が、後の記録に勝ち続けるのを防ぐ。
+ * 消した日時は、その後の記録まで消さないよう、記録より必ず前にする。
+ */
+export function fixTimes(
+  { records, resetAt }: Pick<SyncRequest, "records" | "resetAt">,
+  now: number,
+): Pick<SyncRequest, "records" | "resetAt"> {
+  const kept = records.filter(({ at }) => at > resetAt);
+  const newest = Math.max(resetAt, ...kept.map(({ at }) => at));
+  if (newest < now + MAX_AHEAD) return { records: kept, resetAt };
+  return {
+    records: kept.map((record) => ({ ...record, at: Math.min(record.at, now) })),
+    resetAt: Math.min(resetAt, kept.length > 0 ? now - 1 : now),
+  };
 }
 
 /** 端末に置く記録。`unsent` は、まだサーバーに届いていない印 */

@@ -238,6 +238,40 @@ describe("うまくいかないとき", () => {
     expect(other.keys()).toEqual([]);
   });
 
+  describe("時計が1時間進んだ端末で、最初の同期の前に記録を消したとき", () => {
+    const openAhead = async () => {
+      app = createApp(() => Date.now() - 60 * MINUTE);
+      network.online = false;
+      const device = await openDevice();
+      device.read("bit");
+      wait(MINUTE);
+      device.book.clear();
+      wait(MINUTE);
+      return device;
+    };
+
+    it("つながった後に読んだ話が残る", async () => {
+      const device = await openAhead();
+      network.online = true;
+      await device.book.sync();
+      wait(MINUTE);
+      device.read("hex");
+      await device.book.sync();
+      expect(device.keys()).toEqual(["read:hex"]);
+      expect((await openDevice()).keys()).toEqual(["read:hex"]);
+    });
+
+    it("つながる前に読んだ話が残る", async () => {
+      const device = await openAhead();
+      device.read("hex");
+      network.online = true;
+      await device.book.sync();
+      expect(device.keys()).toEqual(["read:hex"]);
+      expect(device.book.hasUnsent()).toBe(false);
+      expect((await openDevice()).keys()).toEqual(["read:hex"]);
+    });
+  });
+
   it("時計が1時間遅れた端末でも、サーバーの時刻に合わせて日時を付ける", async () => {
     const HOUR = 60 * MINUTE;
     app = createApp(() => Date.now() + HOUR);

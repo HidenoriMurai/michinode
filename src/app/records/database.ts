@@ -82,7 +82,9 @@ export function openRecordDatabase(): RecordDatabase {
       // 自分の操作はいつも一番新しいので、比べずに書く。
       const stored = isReply ? await records.getAll() : [];
       const times = new Map(stored.map((record) => [keyOf(record), record.at]));
-      const isLatest = ([key, { at }]: [string, LocalRecord]) => (times.get(key) ?? 0) <= at;
+      // 送った記録は、サーバーが日時を前に直すことがある。このタブが知っている日時までは、上書きしてよい。
+      const isLatest = ([key, { at }]: [string, LocalRecord]) =>
+        (times.get(key) ?? 0) <= Math.max(at, before.records.get(key)?.at ?? 0);
       const removed = [...before.records].filter(([key]) => !after.records.has(key));
       const changed = [...after.records].filter(
         ([key, record]) => before.records.get(key) !== record,
@@ -94,6 +96,8 @@ export function openRecordDatabase(): RecordDatabase {
         ...removed.filter(isLatest).map(([key]) => records.delete(key)),
         ...changed.filter(isLatest).map(([key, record]) => records.put(record, key)),
         states.put({ since, clockGap }, SYNC),
+        // 前に直された印は、先の日時のまま残すと、一番新しいものとして読まれてしまう。
+        ...(resetAt < before.state.resetAt ? [states.delete(resetKey(before.state))] : []),
         ...(isResetChanged ? [states.put({ resetAt, resetUnsent }, resetKey(after.state))] : []),
       ];
       // 操作のすぐ後に画面を閉じても残るよう、返事を待たずに確定を頼む。

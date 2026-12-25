@@ -81,8 +81,11 @@ export function createRecordBook(database: RecordDatabase) {
 
     // サーバーが古い状態に戻っていたら、端末の記録と、消した印を全部送り直す。
     const wentBack = answer.seq < request.since;
-    // 待っている間に消していたら、返事の中の、消す前の記録も使わない。
-    const resetAt = Math.max(book.state.resetAt, answer.resetAt);
+    // 消した日時は、サーバーに届いていれば、返ってきたほうに合わせる。先の日時は、サーバーが直している。
+    // 届いていなければ端末の日時も使い、返事の中の、消す前の記録を戻さない。
+    const isAccepted = state.resetUnsent && book.state.resetAt === state.resetAt;
+    const isWaiting = !isAccepted && (book.state.resetUnsent || wentBack);
+    const resetAt = Math.max(answer.resetAt, isWaiting ? book.state.resetAt : 0);
     const records = applyResponse(book.records, sent, { records: answer.records, resetAt });
     change(
       {
@@ -93,10 +96,7 @@ export function createRecordBook(database: RecordDatabase) {
           since: wentBack ? 0 : answer.seq,
           clockGap: answer.now - Date.now(),
           resetAt,
-          // 送っている間にもう一度消していたら、次に伝える。
-          resetUnsent: wentBack
-            ? book.state.resetAt > answer.resetAt
-            : book.state.resetUnsent && book.state.resetAt !== state.resetAt,
+          resetUnsent: resetAt > answer.resetAt,
         },
       },
       true,
