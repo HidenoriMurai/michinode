@@ -4,7 +4,7 @@ export const sess: LessonSource = {
   title: "札を取られると、なりすまされる",
   field: "セキュリティ",
   moves: "対策を比べる",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "ログインした後は、毎回パスワードを聞かれません。ブラウザが【番号札】を見せているからです。札の番号が、セッションIDでした。",

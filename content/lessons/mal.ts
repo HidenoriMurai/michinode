@@ -4,7 +4,7 @@ export const mal: LessonSource = {
   title: "侵入から被害まで、何が起きるか",
   field: "セキュリティ",
   moves: "切り替える",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "攻撃は1回で終わりません。入って、連絡を取り、広がって、奪う。この【流れ】で覚えると、どこで止められるかも分かります。",

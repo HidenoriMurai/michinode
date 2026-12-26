@@ -1,12 +1,13 @@
 import { expect } from "@playwright/test";
 import { LESSONS } from "../../content";
+import type { Lesson } from "../../src/core/lesson";
 import type { SyncRequest } from "../../src/core/records";
 import {
   button,
   card,
   comeBack,
   dot,
-  examName,
+  examTags,
   overflow,
   readThrough,
   replaceSync,
@@ -48,16 +49,63 @@ test("目次に全部の話があり、読んだ話と途中の話が分かる",
   await expect(screenTitle(page, "目次")).toBeVisible();
 });
 
-test("目次のどの話にも、試験名が出る", async ({ page }) => {
+/** 目次の行に出るはずの文字 */
+const tocRow = (lesson: Lesson, progress = `${lesson.frames.length}コマ`) =>
+  `${lesson.title}${progress} ${examTags(lesson)}`;
+
+test("目次のどの話にも、試験のタグが出る", async ({ page }) => {
   await signIn(page);
   await readThrough(page, "sqli");
   await page.goto("/toc");
   await expect(page.getByRole("main").getByRole("link")).toHaveText(
-    LESSONS.map((lesson) => {
-      const progress = lesson.id === "sqli" ? "読んだ" : `${lesson.frames.length}コマ`;
-      return `${lesson.title}${progress}・${examName(lesson)}`;
-    }),
+    LESSONS.map((lesson) => tocRow(lesson, lesson.id === "sqli" ? "読んだ" : undefined)),
   );
+});
+
+test("支援士の話だけに絞り込め、話から戻っても残る", async ({ page }) => {
+  const rows = page.getByRole("main").getByRole("link");
+  const isPort = ({ id }: Lesson) => id === "port";
+  const forSc = LESSONS.filter(({ exams }) => exams.includes("sc"));
+  // モヤモヤの1行と、支援士に当てはまる46話
+  const expected = [...LESSONS.filter(isPort), ...forSc].map((lesson) =>
+    tocRow(lesson, isPort(lesson) ? "読んだ" : undefined),
+  );
+  expect(expected).toHaveLength(47);
+
+  await signIn(page);
+  for (const id of ["bit", "port"]) {
+    await readThrough(page, id);
+    await button(page, "まだモヤモヤする").click();
+  }
+  await button(page, "閉じる").click();
+  await tab(page, "目次").click();
+  await expect(button(page, "すべて")).toHaveAttribute("aria-pressed", "true");
+  await expect(rows).toHaveCount(LESSONS.length + 2);
+
+  await button(page, "支援士").click();
+  await expect(button(page, "支援士")).toHaveAttribute("aria-pressed", "true");
+  await expect(rows).toHaveText(expected);
+  await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveText([
+    "モヤモヤする話",
+    /^3章.*1 \/ 1話$/,
+    /^5章.*0 \/ 4話$/,
+    /^6章.*0 \/ 12話$/,
+    /^7章.*0 \/ 12話$/,
+    /^8章.*0 \/ 12話$/,
+    /^11章.*0 \/ 5話$/,
+  ]);
+
+  await rows.last().click();
+  await button(page, "閉じる").click();
+  await expect(rows).toHaveText(expected);
+  await page.reload();
+  await expect(rows).toHaveText(expected);
+
+  await button(page, "すべて").click();
+  await expect(rows).toHaveCount(LESSONS.length + 2);
+  await page.goto("/toc?exam=unknown");
+  await expect(button(page, "すべて")).toHaveAttribute("aria-pressed", "true");
+  await expect(rows).toHaveCount(LESSONS.length + 2);
 });
 
 test("概要の進み具合から、目次のその章へ移れる", async ({ page }) => {
@@ -202,7 +250,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await signIn(page);
     await readThrough(page, "bit");
     await button(page, "まだモヤモヤする").click();
-    for (const path of ["/", "/toc", "/words", "/records", "/exams"]) {
+    for (const path of ["/", "/toc", "/toc?exam=sc", "/words", "/records", "/exams"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(

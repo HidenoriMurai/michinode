@@ -4,7 +4,7 @@ export const key: LessonSource = {
   title: "古い鍵を、いつまで使うか",
   field: "セキュリティ",
   moves: "わざと壊す",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "暗号の強さは、鍵で決まります。鍵は、だれにも【推測できない】ように、でたらめな値から作ります。誕生日や簡単な言葉から作った鍵は、すぐに当てられます。",

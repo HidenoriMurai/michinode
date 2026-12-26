@@ -4,7 +4,7 @@ export const supply: LessonSource = {
   title: "守りの弱い取引先から、入られる",
   field: "セキュリティ",
   moves: "切り替える",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "店の守りを固めても、安心はできません。攻撃する人は、一番弱い所を探すからです。商品が店に届くまでの【つながり】のどこかが弱ければ、そこから入られます。",

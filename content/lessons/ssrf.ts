@@ -4,7 +4,7 @@ export const ssrf: LessonSource = {
   title: "サーバに、おつかいをさせる",
   field: "セキュリティ",
   moves: "対策を比べる",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "「画像のURLを入れると、サーバが取ってきて表示する」機能があります。便利ですが、確かめずに作ると、サーバは【言われた場所へ何でも】取りに行ってしまいます。",

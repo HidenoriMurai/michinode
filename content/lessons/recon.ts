@@ -4,6 +4,7 @@ export const recon: LessonSource = {
   title: "入る前の、下見",
   field: "セキュリティ",
   moves: "1歩ずつ進める",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "泥棒は、いきなり家に入りません。留守の時間や、鍵の弱い窓を先に調べます。ネットワークの攻撃も同じで、まず【下見】から始まります。",

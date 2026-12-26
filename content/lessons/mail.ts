@@ -4,7 +4,7 @@ export const mail: LessonSource = {
   title: "差出人は、簡単に偽れる",
   field: "セキュリティ",
   moves: "切り替える",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "メールは、いくつかの決まりで運ばれます。送るときと運ぶときが【SMTP】、取りに行くときがPOP3かIMAPです。POP3は手元に移し、IMAPは置いたまま読みます。",

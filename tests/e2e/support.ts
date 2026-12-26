@@ -1,5 +1,5 @@
 import { test as base, expect, type Page } from "@playwright/test";
-import type { Lesson } from "../../src/core/lesson";
+import { EXAMS, type Lesson } from "../../src/core/lesson";
 import type { SyncRequest, SyncResponse } from "../../src/core/records";
 
 declare global {
@@ -50,8 +50,8 @@ export const tab = (page: Page, name: string) =>
 /** コマを示す点。話によって、全部のコマの数は違う。 */
 export const dot = (page: Page, frame: number) =>
   page.getByRole("button", { name: new RegExp(`^\\d+コマのうち${frame}コマ目$`) });
-/** その話に出るはずの試験名。どの話が支援士の重点かは、tests/content/lessons.test.ts で確かめる。 */
-export const examName = ({ focus }: Lesson) => (focus.includes("sc") ? "支援士の重点" : "基本情報");
+/** その話に出るはずのタグ。どの話に付くかは、tests/content/lessons.test.ts で確かめる。 */
+export const examTags = ({ exams }: Lesson) => exams.map((exam) => EXAMS[exam]).join(" ");
 /** 見出しの付いたカード */
 export const card = (page: Page, name: string) =>
   page.getByRole("main").locator("section", { has: page.getByRole("heading", { level: 2, name }) });

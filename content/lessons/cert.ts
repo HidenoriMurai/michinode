@@ -4,6 +4,7 @@ export const cert: LessonSource = {
   title: "その公開鍵、本当に本人のもの？",
   field: "セキュリティ",
   moves: "切り替える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "公開鍵には穴があります。偽の店が「これが店の公開鍵です」と配っても、お客さんには【見分けられません】。鍵だけでは、だれの物か分からないのです。",

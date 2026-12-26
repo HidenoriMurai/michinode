@@ -4,6 +4,7 @@ export const cia: LessonSource = {
   title: "何を守れば「安全」なのか",
   field: "セキュリティ",
   moves: "切り替える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "「安全」という言葉は漠然としているので、3つに分けます。1つ目は【機密性】。見てはいけない人に、見られないことです。",

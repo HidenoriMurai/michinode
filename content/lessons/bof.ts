@@ -4,7 +4,7 @@ export const bof: LessonSource = {
   title: "箱からあふれて、隣を書き換える",
   field: "セキュリティ",
   moves: "つまみで変える",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "プログラムは、メモリに箱を並べて使います。文字を入れる箱の近くには、「この関数が終わったら、どこへ戻るか」という【戻り先】も置かれています。",

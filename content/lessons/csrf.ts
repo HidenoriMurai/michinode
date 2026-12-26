@@ -4,7 +4,7 @@ export const csrf: LessonSource = {
   title: "知らないうちに、押させられる",
   field: "セキュリティ",
   moves: "対策を比べる",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "ブラウザは親切です。店への通信には、頼まれなくても、毎回ログインの【番号札（Cookie）を付けて】くれます。【CSRF】は、この親切を悪用します。",

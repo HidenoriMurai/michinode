@@ -4,7 +4,7 @@ export const zt: LessonSource = {
   title: "「社内だから安全」をやめる",
   field: "セキュリティ",
   moves: "切り替える",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "昔の守り方は、お城と堀です。外は危険、中は安全。でも、1人でも中に入られると、あとは【自由に歩き回られます】。",

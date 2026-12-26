@@ -4,7 +4,7 @@ export const vpn: LessonSource = {
   title: "公道の中に、専用の通路を作る",
   field: "セキュリティ",
   moves: "切り替える",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "本社と支店をつなぐのに、専用の線を引くと高くつきます。【インターネット】なら安く済みますが、だれが見ているか分からない、公道のようなものです。",

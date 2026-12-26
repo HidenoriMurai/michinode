@@ -4,6 +4,7 @@ export const rule: LessonSource = {
   title: "止まってから決めない",
   field: "セキュリティ",
   moves: "つまみで変える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "地震でサーバが止まりました。だれが何を直すのか、【止まってから】相談していては、店は何日も開けられません。先に決めておく計画が【事業継続計画】（BCP）です。",

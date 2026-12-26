@@ -4,7 +4,7 @@ export const passkey: LessonSource = {
   title: "パスワードがなくなる理由",
   field: "セキュリティ",
   moves: "切り替える",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "本物そっくりの偽サイトに、パスワードを入力してしまう。これが【フィッシング】です。どれだけ長いパスワードでも、自分で入力してしまえば終わりです。",

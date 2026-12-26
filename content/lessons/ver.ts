@@ -4,6 +4,7 @@ export const ver: LessonSource = {
   title: "どの版が、動いているのか",
   field: "ソフトウェア",
   moves: "わざと壊す",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "「最新」「最新2」「最新（本当）」。【どれが本物か】分からなくなった経験はありませんか。プログラムは毎日変わるので、もっと困ります。",

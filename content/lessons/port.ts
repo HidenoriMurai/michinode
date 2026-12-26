@@ -4,6 +4,7 @@ export const port: LessonSource = {
   title: "1つの住所に、いくつもの窓口",
   field: "ネットワーク",
   moves: "1歩ずつ進める",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "1台のサーバが、Webもメールも担当していることがあります。どちらに用があるのかを伝えるのが【ポート番号】。役所の「3番窓口」と同じです。",

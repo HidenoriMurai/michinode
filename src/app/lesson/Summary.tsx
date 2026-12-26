@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { LESSONS } from "../../../content";
-import { type Lesson, practiceOf } from "../../core/lesson";
+import type { Lesson } from "../../core/lesson";
 import { saveMoya } from "../records";
 import { focusWhenShown } from "./focus";
 import styles from "./Summary.module.css";
@@ -63,7 +63,7 @@ export function Summary({ lesson, isMoya, origin, onOpen, onBack, onRestart }: P
       </section>
       <section className={styles.card}>
         <h2>過去問道場で解くときの分野</h2>
-        <p>{practiceOf(lesson)}</p>
+        <p>{lesson.field}</p>
       </section>
       <div className={styles.links}>
         <button type="button" onClick={onBack}>

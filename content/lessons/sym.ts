@@ -4,6 +4,7 @@ export const sym: LessonSource = {
   title: "同じ鍵と、ペアの鍵",
   field: "セキュリティ",
   moves: "切り替える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "一番分かりやすい暗号は、同じ鍵で閉めて、同じ鍵で開けるもの。これが【共通鍵暗号】です。速いのが取り柄で、代表は【AES】です。",
