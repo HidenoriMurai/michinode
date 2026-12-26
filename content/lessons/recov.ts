@@ -4,6 +4,7 @@ export const recov: LessonSource = {
   title: "壊れても戻せる、日記のしくみ",
   field: "データベース",
   moves: "1歩ずつ進める",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "データベースは、変更のたびに【日記】を付けています。変える前の値と、変えた後の値の両方を書きます。これが【ログ】です。",

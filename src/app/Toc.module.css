@@ -38,3 +38,12 @@
   box-shadow: none;
   color: var(--card);
 }
+
+.depth {
+  margin: 0;
+  color: var(--text-sub);
+  font-size: var(--size-note);
+  /* 言葉の途中ではなく、「、」の後で折り返す。 */
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}

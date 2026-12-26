@@ -4,6 +4,7 @@ export const mac: LessonSource = {
   title: "番号が2種類あるのはなぜか",
   field: "ネットワーク",
   moves: "1歩ずつ進める",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "機器には、作られたときに付けられた番号があります。これが【MACアドレス】です。IPアドレスは住所なので、つなぐ場所が変われば変わります。",

@@ -4,6 +4,7 @@ export const subnet: LessonSource = {
   title: "住所を「町名」と「番地」に分ける",
   field: "ネットワーク",
   moves: "つまみで変える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "192.168.10.5 という住所は、実は【町名】と【番地】がくっついたものです。どこまでが町名かは、見ただけでは分かりません。",

@@ -4,6 +4,7 @@ export const rights: LessonSource = {
   title: "まねしてよいもの、いけないもの",
   field: "法務",
   moves: "切り替える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "店のロゴ、帽子の形、注文のプログラム。人が考えて作ったものには権利があり、勝手にまねすると訴えられることがあります。守り方は、【何を守るか】で変わります。",

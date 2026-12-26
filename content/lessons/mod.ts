@@ -4,6 +4,7 @@ export const mod: LessonSource = {
   title: "部品は、ゆるくつなぐ",
   field: "システム開発技術",
   moves: "書き換える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "プログラムは、部品に分けて作ります。1つの部品を直したとき、ほかまで直すことになると大変です。だから、部品どうしの【つながりを少なく】します。",

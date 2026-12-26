@@ -4,6 +4,7 @@ export const tcp: LessonSource = {
   title: "念を押すTCP、投げ続けるUDP",
   field: "ネットワーク",
   moves: "わざと壊す",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "ネットワークでは、途中で荷物がなくなることがあります。そこで【TCP】は、荷物に番号を付けて「届きました」の返事を待ちます。",
