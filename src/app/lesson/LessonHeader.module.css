@@ -64,7 +64,7 @@
   color: var(--text-sub);
 }
 
-/* 見た目は細い線、押せる範囲は高さ44px。題の上に重ねて、場所を取らないようにする。 */
+/* 見た目は細い線、押せる範囲は高さ44px。試験名と題の上に重ねて、場所を取らないようにする。 */
 .bar {
   display: flex;
   grid-column: 1 / -1;
@@ -93,15 +93,24 @@
   opacity: 1;
 }
 
+.exam,
 .title {
   z-index: 1;
   grid-column: 1 / -1;
   margin: 0;
   padding: 0 4px;
+  pointer-events: none;
+}
+
+.exam {
+  color: var(--text-sub);
+  font-size: var(--size-note);
+}
+
+.title {
   font-size: var(--size-title);
   line-height: 1.35;
   text-wrap: balance;
-  pointer-events: none;
 }
 
 .list {

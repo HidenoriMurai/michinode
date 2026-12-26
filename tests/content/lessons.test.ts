@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CHAPTERS, LESSONS } from "../../content";
 import { TERMS } from "../../content/terms";
-import type { Lesson } from "../../src/core/lesson";
+import { examNameOf, type Lesson, practiceOf } from "../../src/core/lesson";
 import type { Picture } from "../../src/core/picture";
 
 const figures = Object.keys(import.meta.glob("../../src/core/figures/*.ts")).map((path) =>
@@ -44,17 +44,20 @@ function textsOf(value: unknown): string[] {
   return Object.values(value).flatMap(textsOf);
 }
 
+/** 教材設計の「全122話の一覧」の行 */
+const listedRows = rowsOf(design, 4).filter(
+  ([id = "", , , , , figure]) => /^`\w+`$/.test(id) && figure,
+);
+
 describe("教材の全体", () => {
   it("11章122話が、教材設計の一覧と同じ順、題、コマ数、動かし方で並ぶ", () => {
-    const listed = rowsOf(design, 4)
-      .filter(([id = "", , , , , figure]) => /^`\w+`$/.test(id) && figure)
-      .map(([id = "", title = "", frames = "", audience, moves]) => ({
-        id: id.slice(1, -1),
-        title,
-        frames: frames.split("＋").reduce((sum, count) => sum + Number(count), 0),
-        focus: audience === "支援士" ? ["sc"] : [],
-        moves,
-      }));
+    const listed = listedRows.map(([id = "", title = "", frames = "", audience, moves]) => ({
+      id: id.slice(1, -1),
+      title,
+      frames: frames.split("＋").reduce((sum, count) => sum + Number(count), 0),
+      focus: audience === "支援士" ? ["sc"] : [],
+      moves,
+    }));
     expect(listed).toHaveLength(122);
     expect(CHAPTERS).toHaveLength(11);
     expect(
@@ -66,6 +69,23 @@ describe("教材の全体", () => {
         moves,
       })),
     ).toEqual(listed);
+  });
+
+  it("試験名が、教材設計の一覧の対象と合う", () => {
+    const listed = (audience: string) =>
+      listedRows.filter((row) => row[3] === audience).map(([id = ""]) => id.slice(1, -1));
+    const named = (name: string) =>
+      LESSONS.filter((lesson) => examNameOf(lesson) === name).map(({ id }) => id);
+    expect(listed("支援士")).toHaveLength(24);
+    expect(named("支援士の重点")).toEqual(listed("支援士"));
+    expect(named("基本情報")).toHaveLength(98);
+  });
+
+  it("過去問道場の分野が、試験の名前から始まる", () => {
+    expect(practiceOf(lessonOf("bit"))).toBe("基本情報・基礎理論");
+    expect(practiceOf(lessonOf("sqli"))).toBe("支援士・セキュリティ");
+    // 同じ章、同じ分野でも、試験で分かれる。
+    expect(practiceOf(lessonOf("cia"))).toBe("基本情報・セキュリティ");
   });
 
   it("1つの章は12話まで", () => {

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { CHAPTERS } from "../../content";
-import { FOCUS_EXAMS, type Lesson } from "../core/lesson";
+import { examNameOf, type Lesson } from "../core/lesson";
 import type { Study } from "../core/records";
 import { BackIcon, ChapterIcon, CheckIcon } from "./icons";
 import { type LessonVisit, lessonPath } from "./lesson/visit";
@@ -78,9 +78,15 @@ function progressText({ id, frames }: Lesson, { read, positions }: Study): strin
     : `${frames.length}コマ`;
 }
 
+/** 試験名。数の少ない「支援士の重点」を濃く出し、「基本情報」と見分けやすくする。 */
+export function ExamName({ lesson }: { lesson: Pick<Lesson, "focus"> }) {
+  const name = examNameOf(lesson);
+  return lesson.focus.length > 0 ? <strong className={styles.focus}>{name}</strong> : name;
+}
+
 /** 話の一覧の1行 */
 export function LessonRow({ lesson, study }: { lesson: Lesson; study: Study }) {
-  const { id, chapter, title, moves, focus } = lesson;
+  const { id, chapter, title } = lesson;
   return (
     <LessonLink className={styles.row} lesson={lesson}>
       <span className={styles.icon}>
@@ -89,13 +95,8 @@ export function LessonRow({ lesson, study }: { lesson: Lesson; study: Study }) {
       <span>
         <b>{title}</b>
         <span className={styles.sub}>
-          {progressText(lesson, study)}・{moves}
+          {progressText(lesson, study)}・<ExamName lesson={lesson} />
         </span>
-        {focus.map((exam) => (
-          <span key={exam} className={styles.sub}>
-            <b>{FOCUS_EXAMS[exam]}の重点</b>
-          </span>
-        ))}
       </span>
     </LessonLink>
   );

@@ -58,7 +58,7 @@ test("5コマを読んで、まとめまで進める", async ({ page }) => {
   for (const term of ["ビット", "バイト", "2進数", "文字コード"]) {
     await expect(summary.getByRole("term").filter({ hasText: term })).toBeVisible();
   }
-  await expect(summary.getByText("基礎理論")).toBeVisible();
+  await expect(summary.getByText("基本情報・基礎理論", { exact: true })).toBeVisible();
   await expect(dot(page, 5)).toBeHidden();
 
   await button(page, "最後のコマに戻る").click();
