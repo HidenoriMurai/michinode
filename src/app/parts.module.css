@@ -134,6 +134,10 @@
   display: grid;
 }
 
+.focus {
+  color: var(--text);
+}
+
 .bar {
   height: 10px;
   overflow: hidden;

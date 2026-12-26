@@ -6,6 +6,7 @@ import {
   card,
   comeBack,
   dot,
+  examName,
   overflow,
   readThrough,
   replaceSync,
@@ -45,6 +46,18 @@ test("目次に全部の話があり、読んだ話と途中の話が分かる",
   await expect(dot(page, 2)).toHaveAttribute("aria-current", "step");
   await button(page, "閉じる").click();
   await expect(screenTitle(page, "目次")).toBeVisible();
+});
+
+test("目次のどの話にも、試験名が出る", async ({ page }) => {
+  await signIn(page);
+  await readThrough(page, "sqli");
+  await page.goto("/toc");
+  await expect(page.getByRole("main").getByRole("link")).toHaveText(
+    LESSONS.map((lesson) => {
+      const progress = lesson.id === "sqli" ? "読んだ" : `${lesson.frames.length}コマ`;
+      return `${lesson.title}${progress}・${examName(lesson)}`;
+    }),
+  );
 });
 
 test("概要の進み具合から、目次のその章へ移れる", async ({ page }) => {

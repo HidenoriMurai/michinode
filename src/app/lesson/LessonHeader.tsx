@@ -3,7 +3,7 @@ import { CHAPTERS, LESSONS } from "../../../content";
 import type { Lesson } from "../../core/lesson";
 import type { Study } from "../../core/records";
 import { BackIcon, CheckIcon, CloseIcon, DownIcon } from "../icons";
-import { ChapterBadge } from "../parts";
+import { ChapterBadge, ExamName } from "../parts";
 import styles from "./LessonHeader.module.css";
 
 type Props = {
@@ -15,7 +15,7 @@ type Props = {
   onOpen: (lesson: string) => void;
 };
 
-/** 学習画面の上部。左上のボタン、話の数、話のバー、題の4つだけを置く。 */
+/** 学習画面の上部。左上のボタン、話の数、話のバー、試験名、題の5つだけを置く。 */
 export function LessonHeader({ lesson, study, origin, onClose, onOpen }: Props) {
   const list = useRef<HTMLDialogElement>(null);
   const { id, chapter, number, title } = lesson;
@@ -61,6 +61,9 @@ export function LessonHeader({ lesson, study, origin, onClose, onOpen }: Props) 
           />
         ))}
       </nav>
+      <p className={styles.exam}>
+        <ExamName lesson={lesson} />
+      </p>
       <h1 className={styles.title}>{title}</h1>
 
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: キーボードでは Esc で閉じる。 */}

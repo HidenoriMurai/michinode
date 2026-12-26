@@ -1,10 +1,19 @@
 import { expect } from "@playwright/test";
 import { CHAPTERS } from "../../content";
-import { button, collectProblems, overflow, signIn, test, waitForOfflineReady } from "./support";
+import {
+  button,
+  collectProblems,
+  examName,
+  overflow,
+  signIn,
+  test,
+  waitForOfflineReady,
+} from "./support";
 
 /*
  * 全部の話を、通信を切ったまま開く。
  * 全部のコマで、図が出ること、はみ出さないこと、エラーがないこと、図が動くことを確かめる。
+ * 題の上とまとめに、その話の試験名が出ることも確かめる。
  */
 for (const { number, title, lessons } of CHAPTERS) {
   test(`${number}章「${title}」の全部の話を、通信なしで読める`, async ({ page, context }) => {
@@ -15,8 +24,12 @@ for (const { number, title, lessons } of CHAPTERS) {
     await waitForOfflineReady(page);
     await context.setOffline(true);
 
-    for (const { id, frames } of lessons) {
+    for (const lesson of lessons) {
+      const { id, frames } = lesson;
       await page.goto(`/lessons/${id}`);
+      await expect(page.getByRole("banner").getByRole("paragraph"), id).toHaveText(
+        examName(lesson),
+      );
       for (const [index, { figure }] of frames.entries()) {
         await button(page, `${frames.length}コマのうち${index + 1}コマ目`).click();
         const where = `${id}の${index + 1}コマ目`;
@@ -42,7 +55,12 @@ for (const { number, title, lessons } of CHAPTERS) {
         expect(await overflow(page), where).toBeLessThanOrEqual(0);
       }
       await button(page, "まとめを見る").click();
-      await expect(page.getByRole("main", { name: "まとめ" })).toBeVisible();
+      const summary = page.getByRole("main", { name: "まとめ" });
+      const exam = examName(lesson).replace("の重点", "");
+      await expect(
+        summary.getByText(`${exam}・${lesson.field}`, { exact: true }),
+        id,
+      ).toBeVisible();
       expect(await overflow(page), `${id}のまとめ`).toBeLessThanOrEqual(0);
     }
     expect(problems).toEqual([]);
