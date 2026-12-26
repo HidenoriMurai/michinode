@@ -4,6 +4,7 @@ export const dev: LessonSource = {
   title: "作る順番と、確かめる順番",
   field: "システム開発技術",
   moves: "つまみで変える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "ソフトを作るときは、「何がほしいか」から始めて、だんだん細かく決めます。【大きいほうから】決めるのは、家を建てるときと同じです。",

@@ -4,6 +4,7 @@ export const tx: LessonSource = {
   title: "全部やるか、全くやらないか",
   field: "データベース",
   moves: "対策を比べる",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "注文が入ると、在庫を減らして、注文の記録を1行足します。もし片方だけ終わったところで停電したら、【在庫だけ減った】状態になります。",

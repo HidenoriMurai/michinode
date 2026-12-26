@@ -4,6 +4,7 @@ export const speed: LessonSource = {
   title: "届くまで、何秒かかるか",
   field: "ネットワーク",
   moves: "つまみで変える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "写真をまとめて送ると、何分か待たされます。待つ長さは、【送る量】と【回線の速さ】で決まります。水の量と、管の太さのような関係です。",

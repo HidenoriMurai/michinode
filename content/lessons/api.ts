@@ -4,6 +4,7 @@ export const api: LessonSource = {
   title: "作らずに、借りて使う",
   field: "ソフトウェア",
   moves: "切り替える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "店の支払いの仕組みを、全部自分で作るのは大変です。支払い専門の会社が用意した【窓口】を使えば、「2,340円払いたい」と頼むだけで済みます。この窓口が【API】です。",

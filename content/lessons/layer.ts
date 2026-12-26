@@ -4,6 +4,7 @@ export const layer: LessonSource = {
   title: "なぜ層に分けるのか",
   field: "ネットワーク",
   moves: "切り替える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "手紙を書くとき、あなたは中身だけを考えます。どのトラックで運ぶかは、配達の人の仕事。【役割を分けている】から、お互いに気にせず済みます。",

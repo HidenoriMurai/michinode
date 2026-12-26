@@ -4,6 +4,7 @@ export const er: LessonSource = {
   title: "何を表にするか、先に絵で考える",
   field: "データベース",
   moves: "切り替える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "表を作る前に、店で扱う【もの】と【できごと】を書き出します。お客さん、商品、注文。何を表にするかを、先に絵で考えるのです。",

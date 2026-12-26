@@ -4,6 +4,7 @@ export const ip: LessonSource = {
   title: "住所と、名前の案内所",
   field: "ネットワーク",
   moves: "わざと壊す",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "お客さんが店のページを見るには、店のサーバの【住所】が要ります。ネットワークの住所が【IPアドレス】です。",

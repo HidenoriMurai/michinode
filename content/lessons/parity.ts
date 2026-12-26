@@ -4,6 +4,7 @@ export const parity: LessonSource = {
   title: "途中で化けた1文字に、気づく",
   field: "基礎理論",
   moves: "書き換える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "遠くへ送る途中で、雑音のせいで0と1が入れ替わることがあります。これを、データが【化ける】といいます。受け取った側は、そのままでは気づけません。",

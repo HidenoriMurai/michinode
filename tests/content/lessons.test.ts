@@ -92,15 +92,19 @@ describe("教材の全体", () => {
   });
 });
 
-/** 対応表の、見出しの下の表にある話。「6章と7章の全部」は、その章の全部の話にする。 */
-function lessonsUnder(...headings: string[]): string[] {
-  const text = headings
-    .map((heading) => {
-      const [, rest] = coverage.split(`\n${heading}\n`);
-      if (rest === undefined) throw new Error(`対応表に「${heading}」がない`);
-      return rest.split(/^##/m)[0];
-    })
+/** 対応表の、見出しの下の表。分野の番号を渡すと、その分野の行だけにする。 */
+function rowsUnder(heading: string, fields?: readonly number[]): string {
+  const [, rest] = coverage.split(`\n${heading}\n`);
+  if (rest === undefined) throw new Error(`対応表に「${heading}」がない`);
+  const rows = (rest.split(/^##/m)[0] ?? "").split("\n");
+  return rows
+    .filter((row) => !fields || fields.some((field) => row.startsWith(`| ${field} `)))
     .join("\n");
+}
+
+/** 表にある話。「6章と7章の全部」は、その章の全部の話にする。 */
+function lessonsIn(...tables: string[]): string[] {
+  const text = tables.join("\n");
   const chapters = [...text.matchAll(/((?:\d+章と?)+)の全部/g)].flatMap(([, list = ""]) =>
     [...list.matchAll(/\d+/g)].map(Number),
   );
@@ -110,22 +114,36 @@ function lessonsUnder(...headings: string[]): string[] {
   );
 }
 
+/**
+ * 支援士の科目A-2にもある分野。データベース、ネットワーク、システム開発技術、
+ * ソフトウェア開発管理技術、サービスマネジメント、システム監査。セキュリティは3章にある。
+ */
+const SC_FIELDS = [9, 10, 12, 13, 15, 16];
+
 describe("試験のタグ", () => {
   const tagged = (exam: Exam) =>
     LESSONS.filter(({ exams }) => exams.includes(exam)).map(({ id }) => id);
 
   it("基本情報のタグが、対応表の基本情報の範囲と合う", () => {
-    expect(tagged("fe")).toEqual(lessonsUnder("## 2. 基本情報の全分野", "### 基本情報の科目B"));
+    expect(tagged("fe")).toEqual(
+      lessonsIn(rowsUnder("## 2. 基本情報の全分野"), rowsUnder("### 基本情報の科目B")),
+    );
   });
 
   it("支援士のタグが、対応表の支援士の範囲と合う", () => {
-    expect(tagged("sc")).toEqual(lessonsUnder("## 3. 支援士のセキュリティ", "### 支援士の科目B"));
+    expect(tagged("sc")).toEqual(
+      lessonsIn(
+        rowsUnder("## 2. 基本情報の全分野", SC_FIELDS),
+        rowsUnder("## 3. 支援士のセキュリティ"),
+        rowsUnder("### 支援士の科目B"),
+      ),
+    );
   });
 
-  it("基本情報だけが76話、両方が45話、支援士だけが1話", () => {
+  it("基本情報だけが48話、両方が73話、支援士だけが1話", () => {
     const count = (exams: string) =>
       LESSONS.filter((lesson) => lesson.exams.join() === exams).length;
-    expect([count("fe"), count("fe,sc"), count("sc")]).toEqual([76, 45, 1]);
+    expect([count("fe"), count("fe,sc"), count("sc")]).toEqual([48, 73, 1]);
   });
 });
 

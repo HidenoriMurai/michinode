@@ -4,6 +4,7 @@ export const wifi: LessonSource = {
   title: "電波の道は、ゆずり合って使う",
   field: "ネットワーク",
   moves: "対策を比べる",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "家やお店の【無線LAN】は、電波でつなぎます。線がないので便利ですが、電波の道は1本を【みんなで使う】ことになります。",

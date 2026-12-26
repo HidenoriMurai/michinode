@@ -66,11 +66,11 @@ test("支援士の話だけに絞り込め、話から戻っても残る", async
   const rows = page.getByRole("main").getByRole("link");
   const isPort = ({ id }: Lesson) => id === "port";
   const forSc = LESSONS.filter(({ exams }) => exams.includes("sc"));
-  // モヤモヤの1行と、支援士に当てはまる46話
+  // モヤモヤの1行と、支援士に当てはまる74話
   const expected = [...LESSONS.filter(isPort), ...forSc].map((lesson) =>
     tocRow(lesson, isPort(lesson) ? "読んだ" : undefined),
   );
-  expect(expected).toHaveLength(47);
+  expect(expected).toHaveLength(75);
 
   await signIn(page);
   for (const id of ["bit", "port"]) {
@@ -87,12 +87,15 @@ test("支援士の話だけに絞り込め、話から戻っても残る", async
   await expect(rows).toHaveText(expected);
   await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveText([
     "モヤモヤする話",
-    /^3章.*1 \/ 1話$/,
-    /^5章.*0 \/ 4話$/,
+    /^3章.*1 \/ 11話$/,
+    /^4章.*0 \/ 7話$/,
+    /^5章.*0 \/ 7話$/,
     /^6章.*0 \/ 12話$/,
     /^7章.*0 \/ 12話$/,
     /^8章.*0 \/ 12話$/,
-    /^11章.*0 \/ 5話$/,
+    /^9章.*0 \/ 6話$/,
+    /^10章.*0 \/ 1話$/,
+    /^11章.*0 \/ 6話$/,
   ]);
 
   await rows.last().click();
@@ -106,6 +109,48 @@ test("支援士の話だけに絞り込め、話から戻っても残る", async
   await page.goto("/toc?exam=unknown");
   await expect(button(page, "すべて")).toHaveAttribute("aria-pressed", "true");
   await expect(rows).toHaveCount(LESSONS.length + 2);
+});
+
+test("基本情報の話だけに絞り込め、話から戻っても残る", async ({ page }) => {
+  const rows = page.getByRole("main").getByRole("link");
+  const depth = page.getByText("支援士ではもっと深く問われます");
+  const isBit = ({ id }: Lesson) => id === "bit";
+  // モヤモヤの1行と、支援士だけの話（read）を除いた121話
+  const expected = [...LESSONS.filter(isBit), ...LESSONS.filter(({ id }) => id !== "read")].map(
+    (lesson) => tocRow(lesson, isBit(lesson) ? "読んだ" : undefined),
+  );
+  expect(expected).toHaveLength(122);
+
+  await signIn(page);
+  for (const id of ["bit", "read"]) {
+    await readThrough(page, id);
+    await button(page, "まだモヤモヤする").click();
+  }
+  await page.goto("/toc");
+  await expect(rows).toHaveCount(LESSONS.length + 2);
+  await expect(depth).toBeHidden();
+
+  await button(page, "基本情報").click();
+  await expect(button(page, "基本情報")).toHaveAttribute("aria-pressed", "true");
+  await expect(button(page, "すべて")).toHaveAttribute("aria-pressed", "false");
+  await expect(rows).toHaveText(expected);
+  await expect(depth).toBeHidden();
+  const headings = page.getByRole("main").getByRole("heading", { level: 2 });
+  await expect(headings).toHaveCount(12);
+  await expect(headings.filter({ hasText: /^8章/ })).toHaveText(/0 \/ 11話$/);
+
+  await rows.last().click();
+  await button(page, "閉じる").click();
+  await expect(rows).toHaveText(expected);
+  await page.reload();
+  await expect(rows).toHaveText(expected);
+
+  await button(page, "支援士").click();
+  await expect(rows).toHaveCount(75);
+  await expect(depth).toBeVisible();
+  await button(page, "すべて").click();
+  await expect(rows).toHaveCount(LESSONS.length + 2);
+  await expect(depth).toBeHidden();
 });
 
 test("概要の進み具合から、目次のその章へ移れる", async ({ page }) => {
@@ -250,7 +295,15 @@ for (const colorScheme of ["light", "dark"] as const) {
     await signIn(page);
     await readThrough(page, "bit");
     await button(page, "まだモヤモヤする").click();
-    for (const path of ["/", "/toc", "/toc?exam=sc", "/words", "/records", "/exams"]) {
+    for (const path of [
+      "/",
+      "/toc",
+      "/toc?exam=fe",
+      "/toc?exam=sc",
+      "/words",
+      "/records",
+      "/exams",
+    ]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(

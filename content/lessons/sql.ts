@@ -4,6 +4,7 @@ export const sql: LessonSource = {
   title: "「探し方」ではなく「ほしいもの」を言う",
   field: "データベース",
   moves: "1歩ずつ進める",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "【SQL】は、データベースへの注文書です。探し方は書きません。「この表から、こういう行の、この列がほしい」とだけ伝えます。",

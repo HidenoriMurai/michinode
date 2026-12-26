@@ -4,6 +4,7 @@ export const norm: LessonSource = {
   title: "同じことを2か所に書かない",
   field: "データベース",
   moves: "書き換える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "注文の表に、商品名も毎回書いていたとします。一見便利ですが、商品名を変えたくなったら、過去の行を【全部】直さなければなりません。",

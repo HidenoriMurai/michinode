@@ -4,6 +4,7 @@ export const table: LessonSource = {
   title: "表で管理する、ということ",
   field: "データベース",
   moves: "書き換える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "店のデータは、種類ごとに【表】に分けてしまいます。お客さんの表、注文の表、という具合です。横の1行が1件、縦の列が項目になります。",

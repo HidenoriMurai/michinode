@@ -4,6 +4,7 @@ export const http: LessonSource = {
   title: "Webは、物忘れがひどい",
   field: "ネットワーク",
   moves: "切り替える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "ブラウザが「ください」と頼み、サーバが「どうぞ」と返す。Webの基本は、この【1往復】だけです。この話し方の決まりが【HTTP】です。",
