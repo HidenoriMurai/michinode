@@ -4,7 +4,7 @@ export const xss: LessonSource = {
   title: "他人の画面で、命令を動かす",
   field: "セキュリティ",
   moves: "対策を比べる",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "SQLインジェクションでは、データベースが命令を実行しました。今度は【お客さんのブラウザ】が実行します。これが【XSS】（クロスサイトスクリプティング）です。",

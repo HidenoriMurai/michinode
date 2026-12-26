@@ -4,7 +4,7 @@ export const aiatk: LessonSource = {
   title: "AIに、こっそり指示を読ませる",
   field: "セキュリティ",
   moves: "対策を比べる",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "店に、問い合わせに答えるAIを置きました。AIには「在庫を調べる」「メールを送る」もできるようにしてあります。便利ですが、AIも【だまされる】ことがあります。",

@@ -4,7 +4,7 @@ export const mode: LessonSource = {
   title: "同じ模様が、透けて見える",
   field: "セキュリティ",
   moves: "切り替える",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "長いデータを暗号にするときは、決まった長さに【区切って】、1つずつ暗号にします。AESなら、16文字分ずつです。このやり方を【ブロック暗号】といいます。",

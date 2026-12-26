@@ -3,7 +3,8 @@ import { CHAPTERS, LESSONS } from "../../../content";
 import type { Lesson } from "../../core/lesson";
 import type { Study } from "../../core/records";
 import { BackIcon, CheckIcon, CloseIcon, DownIcon } from "../icons";
-import { ChapterBadge, ExamName } from "../parts";
+import { ChapterBadge, ExamTags } from "../parts";
+import parts from "../parts.module.css";
 import styles from "./LessonHeader.module.css";
 
 type Props = {
@@ -15,10 +16,10 @@ type Props = {
   onOpen: (lesson: string) => void;
 };
 
-/** 学習画面の上部。左上のボタン、話の数、話のバー、試験名、題の5つだけを置く。 */
+/** 学習画面の上部。左上のボタン、話の数、話のバー、試験のタグ、題の5つだけを置く。 */
 export function LessonHeader({ lesson, study, origin, onClose, onOpen }: Props) {
   const list = useRef<HTMLDialogElement>(null);
-  const { id, chapter, number, title } = lesson;
+  const { id, chapter, number, title, exams } = lesson;
   const { lessons = [], title: chapterTitle } = CHAPTERS[chapter - 1] ?? {};
   const home = LESSONS.find((other) => other.id === origin);
 
@@ -61,8 +62,8 @@ export function LessonHeader({ lesson, study, origin, onClose, onOpen }: Props) 
           />
         ))}
       </nav>
-      <p className={styles.exam}>
-        <ExamName lesson={lesson} />
+      <p className={`${styles.exams} ${parts.tags}`}>
+        <ExamTags exams={exams} />
       </p>
       <h1 className={styles.title}>{title}</h1>
 

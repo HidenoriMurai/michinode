@@ -4,7 +4,7 @@ export const sqli: LessonSource = {
   title: "入力欄に、命令を書かれる",
   field: "セキュリティ",
   moves: "書き換える",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "店のサイトに、会員を名前で探す欄があります。プログラムは、入力された文字を、SQLという注文書の空欄に【そのままはめ込んで】いました。",

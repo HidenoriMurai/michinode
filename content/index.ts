@@ -6,7 +6,7 @@ import { TERMS } from "./terms";
 function lessonOf(id: LessonId, chapter: number, number: number): Lesson {
   const { terms, ...source } = LESSON_SOURCES[id];
   return {
-    focus: [],
+    exams: ["fe"],
     ...source,
     id,
     chapter,

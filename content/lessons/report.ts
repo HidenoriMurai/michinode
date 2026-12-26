@@ -4,7 +4,7 @@ export const report: LessonSource = {
   title: "困ったとき、だれに知らせるか",
   field: "セキュリティ",
   moves: "切り替える",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "困ったことが起きたら、まず【社内の係】に知らせます。記録を一日中見張って、怪しい動きに気づくのが【SOC】、事故が起きた後の対応をまとめるのが【CSIRT】です。",

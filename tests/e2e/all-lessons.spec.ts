@@ -3,7 +3,7 @@ import { CHAPTERS } from "../../content";
 import {
   button,
   collectProblems,
-  examName,
+  examTags,
   overflow,
   signIn,
   test,
@@ -13,7 +13,7 @@ import {
 /*
  * 全部の話を、通信を切ったまま開く。
  * 全部のコマで、図が出ること、はみ出さないこと、エラーがないこと、図が動くことを確かめる。
- * 題の上とまとめに、その話の試験名が出ることも確かめる。
+ * 読んでいる間もまとめでも、題の上にその話の試験のタグが出ることも確かめる。
  */
 for (const { number, title, lessons } of CHAPTERS) {
   test(`${number}章「${title}」の全部の話を、通信なしで読める`, async ({ page, context }) => {
@@ -27,9 +27,8 @@ for (const { number, title, lessons } of CHAPTERS) {
     for (const lesson of lessons) {
       const { id, frames } = lesson;
       await page.goto(`/lessons/${id}`);
-      await expect(page.getByRole("banner").getByRole("paragraph"), id).toHaveText(
-        examName(lesson),
-      );
+      const tags = page.getByRole("banner").getByRole("paragraph");
+      await expect(tags, id).toHaveText(examTags(lesson));
       for (const [index, { figure }] of frames.entries()) {
         await button(page, `${frames.length}コマのうち${index + 1}コマ目`).click();
         const where = `${id}の${index + 1}コマ目`;
@@ -56,11 +55,10 @@ for (const { number, title, lessons } of CHAPTERS) {
       }
       await button(page, "まとめを見る").click();
       const summary = page.getByRole("main", { name: "まとめ" });
-      const exam = examName(lesson).replace("の重点", "");
-      await expect(
-        summary.getByText(`${exam}・${lesson.field}`, { exact: true }),
-        id,
-      ).toBeVisible();
+      // 分野名と同じ名前の用語があるので、分野のカードの中だけを見る。
+      const field = summary.locator("section", { hasText: "過去問道場で解くときの分野" });
+      await expect(field.getByRole("paragraph"), id).toHaveText(lesson.field);
+      await expect(tags, `${id}のまとめ`).toHaveText(examTags(lesson));
       expect(await overflow(page), `${id}のまとめ`).toBeLessThanOrEqual(0);
     }
     expect(problems).toEqual([]);

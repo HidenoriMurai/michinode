@@ -64,7 +64,7 @@
   color: var(--text-sub);
 }
 
-/* 見た目は細い線、押せる範囲は高さ44px。試験名と題の上に重ねて、場所を取らないようにする。 */
+/* 見た目は細い線、押せる範囲は高さ44px。タグと題の上に重ねて、場所を取らないようにする。 */
 .bar {
   display: flex;
   grid-column: 1 / -1;
@@ -93,7 +93,7 @@
   opacity: 1;
 }
 
-.exam,
+.exams,
 .title {
   z-index: 1;
   grid-column: 1 / -1;
@@ -102,9 +102,13 @@
   pointer-events: none;
 }
 
-.exam {
-  color: var(--text-sub);
-  font-size: var(--size-note);
+.exams {
+  margin-bottom: 4px;
+}
+
+/* 章の色の上では、カードと同じ面にして見分けやすくする。 */
+.exams > small {
+  background: var(--card);
 }
 
 .title {

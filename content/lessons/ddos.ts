@@ -4,7 +4,7 @@ export const ddos: LessonSource = {
   title: "他人の名前で、大量に注文する",
   field: "セキュリティ",
   moves: "つまみで変える",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "嫌がらせで、他人の住所に大量の出前を頼む人がいます。出前の店は悪くないのに、届いた人は困ります。【リフレクション攻撃】は、これと同じ形です。",

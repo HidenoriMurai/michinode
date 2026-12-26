@@ -4,6 +4,7 @@ export const crime: LessonSource = {
   title: "入るだけでも、罪になる",
   field: "法務",
   moves: "切り替える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "「見ただけで、何も壊していません」と言っても、罪になります。他人のIDとパスワードで【入ること自体】を禁じているのが【不正アクセス禁止法】です。",

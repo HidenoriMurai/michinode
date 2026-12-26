@@ -4,7 +4,7 @@ export const testLesson: LessonSource = {
   title: "攻撃される前に、自分で弱点を探す",
   field: "セキュリティ",
   moves: "切り替える",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "攻撃する人は、弱点を探して試します。それなら、【先に自分で】探して直せばよいのです。やり方は大きく2つで、中を読むか、外から試すかです。",

@@ -4,6 +4,7 @@ export const sign: LessonSource = {
   title: "本人が書いたと、どう示すか",
   field: "セキュリティ",
   moves: "書き換える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "鍵のペアを、今度は【逆向き】に使います。自分しか持っていない秘密鍵で印を付け、みんなが持っている公開鍵で確かめてもらいます。",

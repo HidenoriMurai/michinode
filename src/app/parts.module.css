@@ -134,8 +134,26 @@
   display: grid;
 }
 
-.focus {
+.tags,
+.row .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
+}
+
+.tag {
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--soft);
+  color: var(--text-sub);
+  font-size: var(--size-note);
+  line-height: 1.45;
+}
+
+.tag[data-exam="sc"] {
   color: var(--text);
+  font-weight: 700;
 }
 
 .bar {

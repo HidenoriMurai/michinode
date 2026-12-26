@@ -4,6 +4,7 @@ export const law: LessonSource = {
   title: "契約と権利は「誰が」で見る",
   field: "法務",
   moves: "切り替える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "仕事を外に頼む形は、いくつかあります。見分けるコツは、【だれが指示を出すか】と【何を約束するか】の2つです。名前ではなく、この2つで決まります。",

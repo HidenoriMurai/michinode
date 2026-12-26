@@ -4,6 +4,7 @@ export const cloud: LessonSource = {
   title: "借りるのは、どこまで？",
   field: "システム構成要素",
   moves: "切り替える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "1台の大きな機械の中に仕切りを作り、何台もあるように見せるのが【仮想化】です。1台ごとに空いていた力を、まとめて使い切れます。",

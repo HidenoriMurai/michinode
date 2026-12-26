@@ -4,7 +4,7 @@ export const oauth: LessonSource = {
   title: "「○○でログイン」の裏側",
   field: "セキュリティ",
   moves: "1歩ずつ進める",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "家計簿アプリに、銀行の明細を見せたいとします。でも、銀行のパスワードをアプリに教えるのは怖いですよね。アプリが【何でもできて】しまいます。",

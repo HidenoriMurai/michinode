@@ -4,7 +4,7 @@ export const dnsp: LessonSource = {
   title: "案内所に、うそを覚えさせる",
   field: "セキュリティ",
   moves: "対策を比べる",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "住所を教えてくれる案内所、DNS。毎回調べるのは大変なので、一度聞いた答えはしばらく【覚えておきます】。これがDNSの【キャッシュ】です。",

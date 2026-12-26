@@ -4,6 +4,7 @@ export const auth: LessonSource = {
   title: "「誰か」と「してよいこと」は別の話",
   field: "セキュリティ",
   moves: "対策を比べる",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "会社の入口で社員証を見せるのが【認証】です。あなたが【だれか】を確かめます。",

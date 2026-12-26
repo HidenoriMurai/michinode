@@ -4,6 +4,7 @@ export const sensor: LessonSource = {
   title: "エアコンは、測って直す",
   field: "基礎理論",
   moves: "1歩ずつ進める",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "エアコンは、部屋をずっと冷やしているのではありません。【測って、比べて、動かす】ことを、休まずくり返しています。",

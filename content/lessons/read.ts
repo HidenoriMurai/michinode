@@ -4,7 +4,7 @@ export const read: LessonSource = {
   title: "支援士の長い問題文は、こう読む",
   field: "セキュリティ",
   moves: "1歩ずつ進める",
-  focus: ["sc"],
+  exams: ["sc"],
   frames: [
     {
       text: "長い文章に身構えてしまいますが、答えの手がかりは、【ほとんど本文に書いてあります】。知識を思い出すというより、根拠を探す試験です。",

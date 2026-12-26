@@ -4,6 +4,7 @@ export const hash: LessonSource = {
   title: "データの指紋を取る",
   field: "セキュリティ",
   moves: "書き換える",
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "どんな長さのデータからも、決まった長さの短い値を作る計算があります。これが【ハッシュ】です。その人だけの指紋のように、データごとに違う値になります。",

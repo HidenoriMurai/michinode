@@ -4,7 +4,7 @@ export const tls: LessonSource = {
   title: "HTTPSで、最初に起きていること",
   field: "セキュリティ",
   moves: "1歩ずつ進める",
-  focus: ["sc"],
+  exams: ["fe", "sc"],
   frames: [
     {
       text: "鍵マークの付いたページを開くとき、ブラウザとサーバは、最初の一瞬で【打合せ】をしています。暗号、署名、証明書。ここまでの話が、全部ここに集まります。",
